@@ -1,0 +1,57 @@
+ML - Machine learning is a branch of cd that uses statistics for finding trends in data or patterns in data
+ Symbolic AI - it has a tons of logics that can be used to handle or predict changes in a certain problem (this was used in 50's)
+             - But it fails for solving any new problems as we cannot provide tons of if else conditions for every data
+-> But here in case of ML the machine itself understands the logic by training it with some certain data related to the problem
+ML vs DL :
+-> In Machine learning we have to provide the feautures for detecting the data
+-> in case of DL the machine itself understands the most  probable or most efficient feautures that will be efficint to make the prediction 
+    As the no of neural layers increase in DL The model becomes more efficient in prediction . In case of DL its perpormance continuously increases
+
+Types of ML : (Based on supervision)
+- Unsupervised
+- supervised
+- semisupervised
+- reinforcement
+
+supervised ML :
+    if we have both inputs and outputs , based on these we have to find the relationship between input and output. This type of learning using inputs and outputs is known as supervised ML .
+It has two parts -
+- regression 
+- classification
+---> data can be numerical or categorical
+- supervised ML using numerical data(as output data) is known as regression
+- supervised ML using categorical data is called classification
+
+Unsupervised ML :
+    Here we don't know what to do with the data , then we use a few methods to solve this problem..
+parts :
+- Clustering 
+- Dimensionality reduction
+- anamoly detection 
+- Assosiation rule learning
+
+Clustering :
+     In clustering the data itself is divided into different categories based on clusters / groups that are formed when the current misseleneous data is plotted 
+     The next time when a new data is provided the machine itself provides it a group that is created based on the previous data
+
+Dimensionality reduction:
+    Sometimes we can recieve data with a lot of columns . for example in case of images it contains a lot of pixels that are considered as columns of data
+In this case the no of rows or columns can be reduced. In case of tables two columns can be converted into a single column(all the columns are not required for analyzing the data)
+
+- it is simply just bringing down the dimension of the data and analyzing it
+
+anamoly detection :
+    detecting the anamoly in the data or processing and simply removing it from the system
+    Used to detect the values in the data that are  away or unique from the rest of the data 
+- For this we can use Unsupervised ML
+
+Assosiation rule learning :
+    understanding patterns or information in the data and draw conclusions based on the data 
+
+semisupervised ML :
+    outputs of the data - labels (generating lables take hell lot of human time)
+So in this case we have to label only one a few outputs of the data and the rest of the data is labelled itself 
+
+reinforcement learning :
+    The system is not provided with any data the machine learns itself while working
+Eg : self driving car etc...
