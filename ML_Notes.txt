@@ -1,4 +1,4 @@
-ML - Machine learning is a branch of cd that uses statistics for finding trends in data or patterns in data
+ML - Machine learning is a branch of cs that uses statistics for finding trends in data or patterns in data
  Symbolic AI - it has a tons of logics that can be used to handle or predict changes in a certain problem (this was used in 50's)
              - But it fails for solving any new problems as we cannot provide tons of if else conditions for every data
 -> But here in case of ML the machine itself understands the logic by training it with some certain data related to the problem
@@ -23,7 +23,7 @@ It has two parts -
 - supervised ML using categorical data is called classification
 
 Unsupervised ML :
-    Here we don't know what to do with the data , then we use a few methods to solve this problem..
+    Here we don't know what to do with the data (may be some random data given), then we use a few methods to solve this problem..
 parts :
 - Clustering 
 - Dimensionality reduction
@@ -55,3 +55,19 @@ So in this case we have to label only one a few outputs of the data and the rest
 reinforcement learning :
     The system is not provided with any data the machine learns itself while working
 Eg : self driving car etc...
+
+Batch (can be called as offline) vs Online ML :
+Batch ML :
+- In batch ML the model is trained on the complete data not like the chunks of data 
+- the model is completely trained in a local machine and it is tested and then it is deployed in a server (where users can interact with the model) 
+- here model cannot be updated / trained with the new data .. it should be trained again with the mew data in order to get to process with the new data in the server(we cannot make the system upto date)
+- a very high data cannot be prossed at once in some cases , hardware limitation and availability (backlashes)
+
+Online ML :
+- processed in smaller chunks of data (this chunks of data is usually collected from the user to personalize according to the user)
+- start with samller data and feed it with a Ml algorithm . Then it is tested and put it in a server where it continuously gets data and train continuously on that data (dynamically)
+- these is mostly in the case of chatbots 
+- we can use these where the data is continuously changing 
+- it is majorly cost effctive cause it is working with small chunks of data (it is also fast relatively compared to the batch Ml)
+- Learning rate -> how frequently the model is updating or how much time it is taking to update the model
+- it is somewhat tricky to use and it is risky to use (we have to moniter continuously) 
