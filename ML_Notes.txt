@@ -95,4 +95,18 @@ Challenges in ML :
     if the data collected is not relevant to the problem(or may be not sufficient) , then the model will not be able to understand the pattern / logic and cannot make a proper prediction
     There can be sampling noise or sample bias in the data
 - Poor quality data :
-    
+    ML algorithm is reliant on data , less quality of data leads to low quality of ML model (results based on taken data - garbage in garbage out)
+- Irrelevant feautures :
+     sometimes there can be more than one feautures that are not really necessary for an ML model , it can result in low accuracy of the Model
+- Overfitting :
+    Overfitting is a condition where the model performs well on the data it was trained on, but performs poorly on new, unseen data.
+- Underfitting :
+    it performs poorly in both original data and newly added data
+- Software integration : 
+    Developing full stack machine learning models that are made for real users is a difficult task - it shoud be done in a proper way 
+- Offline  learning / deployment :
+    the model is not updated constantly and deployment cost are high
+- Cost involved :
+    Cost of the system is high and cost of maintaining it is also high - making an end to end model is necessary to understand the topics betterly
+
+     
