@@ -71,3 +71,28 @@ Online ML :
 - it is majorly cost effctive cause it is working with small chunks of data (it is also fast relatively compared to the batch Ml)
 - Learning rate -> how frequently the model is updating or how much time it is taking to update the model
 - it is somewhat tricky to use and it is risky to use (we have to moniter continuously) 
+
+ML models based on types of learning :
+- learning can be of two types memorizing and generalizing 
+-> Instance based learning - memorizing 
+-> model based learning - generalizing
+
+Instance based learning :
+    there is no training or learning as such in this model if we give a data to the model it reacts / only performs when a data is given
+    there are very few types of models that use instance based learning (example : KNN , K-means etc...) 
+Model based learning :
+    It understands the behaviour of the data / the model is trained on the data (finds the relation between the input and output)
+    it is more efficient in storage as it stores the logic in the form of a eqation instead of storing the whole data (we have to store the data for instance based learning)
+    most of the ML model are of this type (example- logistic regression, support vector machine, decision trees , random forest , k-nearest neighbour (knn) , naive bayes , neural networks etc...)  
+- In both of the above cases we have to pre process the input data
+
+Challenges in ML :
+- Data collection :
+    Data gathering is tough while working in a company.... In that case we can fetch data from an API or we can do web scraping 
+- Insufficient data / label data :
+    if the data of a particular model is greater than the data of another model working on the same problem , the efficieny/ accuracy of the model with more data is high
+- Non representative data :
+    if the data collected is not relevant to the problem(or may be not sufficient) , then the model will not be able to understand the pattern / logic and cannot make a proper prediction
+    There can be sampling noise or sample bias in the data
+- Poor quality data :
+    
