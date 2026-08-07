@@ -109,4 +109,21 @@ Challenges in ML :
 - Cost involved :
     Cost of the system is high and cost of maintaining it is also high - making an end to end model is necessary to understand the topics betterly
 
-     
+Machine learning development Life cycle (MLDC /MLDLC) :
+    set of guidelines that are to be followed when we make a ML model(majorly useful for making end to end products using ML)
+Frame the problem - clear understanding of the complete problem and what needs to be predicted (understanding how the problem can be solved)
+Gathering data - make be downlaod a CSV file from the web or fetch through a API or through web scraping (we can also fetch the data from a data ware house from a data base /from spark clusters)
+Data pre-processing -like filtering the data like removing duplicates , missing values ,remove outliers and scale the values (as required scale up or scale down)
+Exploratory data analysis - experimenting with data and analyzing the relation between the terms in the data 
+    kinda visualization , univariate analysis (analyzing a single column), bi variant analysis , multivariant analysis , imabalenced datasets -> balanced dataset
+Feature engineering and selection - we can create new columns , delete columns or make changes in the existing columns wisely to make the model better 
+Model training , Evaluation and selection -  
+    Training -Can get good algorithms to make the model perform better
+    Evaluation - evaluating the performace of the model , testing errors in the model etc...
+    Selection - pick up one or more models and set up the parameters for the model to make the model perform better...
+Model deployment - can deploy the ML model like a desktop app or a web based application .... 
+    stored as a pickle file and then converted into an API (takes input and get the output as json data{mainly keyvalue pairs}) then the user will be displayed a json data whivh is predicted by the models 
+Testing - Can be beta testing (only available for some users {basically for testing the functionality of the model if it is working properly or not}) 
+    if it is working properly then it is fine .. If not then the prior steps are repeated 
+Optimmize - Improvize the model or the function of the model  .... like training the model frequently to make it up to date , refining the data etc....
+ 
