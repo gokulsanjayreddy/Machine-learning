@@ -126,4 +126,35 @@ Model deployment - can deploy the ML model like a desktop app or a web based app
 Testing - Can be beta testing (only available for some users {basically for testing the functionality of the model if it is working properly or not}) 
     if it is working properly then it is fine .. If not then the prior steps are repeated 
 Optimmize - Improvize the model or the function of the model  .... like training the model frequently to make it up to date , refining the data etc....
- 
+
+Tensors in ML :
+    tensors are just a jype of container / data stucture that stores numbers (majorly).... 
+0D tensors :
+    it is a single number or a scalar value (no dimension)
+1D tensor :
+    it has a list of numbers (may be a list or an array - along one axis) . We can also call the numpy 1D tensor a vector.. but the dimension of vector is the no of items in the array
+2D tensors :
+    it is basically a collection of vectors (has rows and columns).. we can also call it as matrix.. it can be the collection of 1D arrays
+ND tensors :
+     we can sub sequently increase the dimensions of the tensors like 3d , 4d , 5d etc... 
+     4D - collection of 3D tensors .. similarly collection of 4D is 5D tensors , collection of 5D tensors is 6D etc...
+In ML we use majorly from 1D to 5D tensors...
+Rank , axis and shape :
+    Rank of a tensor = rank = No of dimensions
+    shape - for eg in a 2D array we have 2 rows and 2 columns then the shape of the tensor is (2,2)
+    size - Total no of items in the array (for a scaler the size is 1)
+    axis -  the direction of the data 
+
+Examples of 1D Tensors :
+    When we get a tabular data we can see that each row of the data is a 1D tensor , each vector having it's own dimension equal to the no of columns in the table..
+    also the column itself is a 1D tensor (a column of a matrix is a vector) 
+Example of a 2D Tensor :
+    if a data is given in the form of rows and columns , the data gien can be represented in the form of 2D tensor.. stack of 1D tensors which contains the stack of rows
+Example of 3D Tensors :
+    we can obseve 3D tensors in the domain of NLP(natural language processing) - here the data is mainly int eh prom of text and is represnted in the form of numbers (a sentence can be represented in the form of 2D tensors and the two sentences are stacked to form a 3D tensors)
+    can also be observed in the time series data  ( a data which is frequently changing and is collected in some time) - the collection of all the data can be represented in the form of 3D tensor
+Example of 4D Tensors:
+    we can observe 4D tensors in the domain of image processing - images are typically represented as 3D tensors (height , width , channels) , and a collection of these images form a 4D tensor... and images are basically 3D sensors which contains layers of 2d tensors of RGB
+Example of 5D Tensors :
+    we can call a vedio is a collection of images (which are 4D tensors), so the collection of vedios is a 5D tensor..
+     

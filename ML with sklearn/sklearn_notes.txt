@@ -1,0 +1,77 @@
+Scikit learn - A py library that contains all the readymade algo's that are useful to make for ML models easier
+
+Input(X) - can be data that cintains many rows and columns (comparatively larger than the output)
+output(y) - contains the output data (we would always try to predict smaller data than the one that is given as a input)
+
+Input -> model -> testing -> output -> prediction 
+
+Data preprocessing :
+    handling missing data -> encoding categorical value -> feauture scaling -> split data -> prepared data
+
+handling missing data - removing nan values , missing values etc...
+encoding categorical values - converting text into numbers ...
+feature scaling - scaling the data into a specific range to avoid some issues (generally from 0 to 1 )
+split data - splitting data into train and test data..(Xtrain, Xtest,Ytrain, Ytest)
+
+handling missing data :
+major functions used - dropna() -remove rows or cols with missing values
+                     - fillna() -fill missing values with a certain value
+                     - isnull.sum() - number of missing values in a certain row or column
+- always try to fill the data rather thean dropping the rows (could be majorly using mean while dealing with numerical data and mode while dealing with categorical data )
+
+
+encoding categorical value : the Ml models can process only numerical values so we have to convert the unique text values into numerical data
+
+two types of encoding - label encoding and one hot encoding
+
+label encoding - replacing the values with numbers from 0 to n (no of unique values)
+               - replaces the category with unique values (for eg. if we have two categories it give 0 and 1 as unique values)
+
+code :
+from sklearn.preprocessing import LabelEncoder
+import pandas as pd 
+df = pd.read_csv(data)
+df_label = df.copy ()
+le = LabelEncoder()
+df_label['Gender'] = le.fit_transform(df_label['Gender']) # eg. if teh data has two categories male and female this creates a new column and fills with 0 and 1 (giving each category a unique value)
+print (df_label[['Gender','Name',....cols_that_got_encoded]]) # here alwayss pass in double braces otherwise assumes it as a series data
+
+one hot encoding - creating a new column for each unique value and fill with 0 or 1 (for the value which is true for a certain row it get filled with 1 else 0)
+
+code:
+import pandas as pd
+
+# Create dummy data
+data = {'Color': ['Red', 'Blue', 'Green', 'Blue']}
+df = pd.DataFrame(data)
+
+# Perform one-hot encoding
+encoded_df = pd.get_dummies(df, columns=['Color'], dtype=int) #creates cols for each unique value
+print('\n One -hot encoded data')
+
+print(encoded_df)
+
+feature scaling - scaling the data into a specific range to avoid some issues (it basically brings mean = 0 , standard deviation to 1 -> standardscalar)
+
+syntax:
+from sklearn.preprocessing import StandardScaler , MinMaxScalar
+scalar = StandardScaler() # mean = 0 and standard deviation = 1 i.e in between -1 and 1
+X_scaled = scalar.fit_transform(X) # fitting and transforming the data 
+# scaled output = X(actual)-mean / standard deviation (in the standard scalar case)
+scalar =  MinMaxScalar() #in between 0 and 1
+X_scaled  = scalar.MinMaxScalar(X) 
+# scaled output = X(actual)-Xmin / Xmax - Xmin (in the MinMaxScalar case)
+- Now we have to split the data for training and testing 
+
+from sklearn.model_selection import train_test_split #  used to split the data into train and test parts
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42) #y is the column that we are targetting to get the output as..
+#testsize = determines the test size of the data (randomly assigns data)
+#random_state = it is used to fix the splitting process , so that we get the same output every time we run the code
+print('training data')
+print(X_test)
+print('training output')
+print(y_test)
+print('testing data')
+print(X_train)
+print('testing output')
+print(y_train) #prints all the test and train data's 
