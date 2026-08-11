@@ -75,3 +75,65 @@ print('testing data')
 print(X_train)
 print('testing output')
 print(y_train) #prints all the test and train data's 
+
+Supervised ML:
+    Collext labelled data -> train model -> Make predictions -> evaluate performance -> refine model
+
+regression : Model will learn to predict how to predict the values(numerical)
+
+linear regression : predict the values(numberes) by drawing straight line in between two pts..
+
+Classification : used to predict the label or category
+    logistic regression : gives output either 0 or 1 
+    KNN (K nearest neighbors) : gives output on the basis of neighbor data points
+    decision tree classifier :  it works as a flowchart (like if else - yes/no )
+
+Model training :  .fit() and .predict()
+.fit() - train teh model based on the data
+.predict() - predict teh output based on the trained model 
+
+linear regression : clean and mathematical prediction of the output based on pattern found (by drawing line)
+
+# it's not about the line it's about the story (have some human context on it)
+# do not try for training all the data (can try for samll data)
+# accuracy is not always a goal(dont always go for accuracy)
+Syntax :
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X,y) #train the model using fit() function
+model.predict([[value]])
+
+Classification: predicting the labels
+Logistic regression: predict True or false (if has two labels only) - predicts 0 or 1
+
+Syntax:
+from sclearn.linear_model import LogisticRegression 
+model= LogisticRegression()
+model.fit(X,y)
+result = model.predict([[value]])[0]
+
+KNN (K nearest neighbor) : predict  the values based on the nearest points of the input value 
+How it works -
+- pass k values , how many nearest neighbours to choose
+- fetch the closest points to the input points
+- count which category(class) has more votes
+- predict the output based on the majority votes 
+
+- recommended to use odd K values
+- used for smaller data , takes a lot of time for large data sets
+
+from sklearn.neighbors import KNeighborsClassifier 
+model = KNeighborsClassifier(n_neighbors=k) #replace k with any number (recommended odd a/c to the data base)
+model.fit(X_train, y_train) #train the model
+model.predict([[value]])
+
+decision Tree classifier: it works like a flowchart (it contains a tree of questions we lands us to a output)
+
+syntax:
+from sklearn.tree import DecisionTreeClassifier 
+model = DecisionTreeClassifier()
+model.fit(X,y)  #training
+model.predict([[value]]) #predict the final value
+
+- works better if the machine / model if the instructions are classifier
+- don't overfit the data 
