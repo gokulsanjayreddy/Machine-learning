@@ -214,4 +214,25 @@ print("MSE :" , mse )
 rmse = mse**0.5
 print("RMSE :" , rmse )
 
-Unsupervised ML :
+Unsupervised ML : when machine is given data without any labels , the machine t=itself understands the patterns and classifies the data into groups 
+cluster - the group of similar data points 
+-> common algorithm used in clustering is KMEANS .  Cliustering does not predict any values , it just groups similar data points
+
+Auto fill while writing the notes these concepts (including definitions and formulas)
+-> central tendency measures - mean and centroid
+-> measures of data point seperation - distance euclidian 
+-> Variance and spread of data - Standard deviation and variance 
+-> foundations of data manupulation - basic linear algebra
+
+Unsupervised ML : this is majorly used in major MNC's to find the custumer insights
+Unveiling data insights : 
+KMEANS clustering : 
+        Used to group the data into clusters based on the similarity of the data points 
+observe the data -> gusses how many clusters are required -> group them
+The 5 step process of KMEANS :
+-> tell the machine how many groups(K) you want (randomly)
+-> randomly asign the centers of the clusters (3 random points in the data , just to initialize the model)
+-> calculate the distance of all data points to their nearest center and assign them to that cluster 
+-> recalculate the centers of each cluster (by moving the center of the group to the mean or center point - simultaneously moving the center point to the nearest data point)
+-> repeat the process until the centers don't change 
+

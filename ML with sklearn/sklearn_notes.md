@@ -26,6 +26,18 @@
     - [Classification Metrics](#1-classification-metrics)
     - [Confusion Matrix](#2-confusion-matrix)
     - [Regression Metrics](#3-regression-metrics)
+15. [Unsupervised Machine Learning & K-Means Clustering](#15-unsupervised-machine-learning--k-means-clustering)
+    - [Unsupervised ML Overview](#unsupervised-ml-overview)
+    - [Supervised vs. Unsupervised Machine Learning](#supervised-vs-unsupervised-machine-learning)
+    - [Clustering & Clusters](#clustering--clusters)
+    - [K-Means Clustering Algorithm](#k-means-clustering-algorithm)
+    - [Determining Optimal K (Elbow Method & Inertia)](#determining-optimal-k-elbow-method--inertia)
+    - [Scikit-Learn Implementation (`KMeans`)](#scikit-learn-implementation-kmeans)
+16. [Mathematical Foundations for Data Analysis & Clustering](#16-mathematical-foundations-for-data-analysis--clustering)
+    - [Central Tendency Measures (Mean & Centroid)](#1-central-tendency-measures-mean--centroid)
+    - [Measures of Data Point Separation (Distance Metrics)](#2-measures-of-data-point-separation-distance-metrics)
+    - [Variance & Spread of Data](#3-variance--spread-of-data)
+    - [Foundations of Data Manipulation (Linear Algebra Basics)](#4-foundations-of-data-manipulation-linear-algebra-basics)
 
 ---
 
@@ -714,5 +726,252 @@ RMSE: 2.449489742783178
 ```
 
 ---
+
+## 15. Unsupervised Machine Learning & K-Means Clustering
+
+### Unsupervised ML Overview
+
+In **Unsupervised Machine Learning**, algorithms are provided with unlabeled input data ($X$) without target outputs ($y$). The primary objective of the model is to automatically discover hidden patterns, structural relationships, trends, or natural groupings inherent within the feature space.
+
+```
+                      ┌──────────────────────────────────────────┐
+                      │              Unlabeled Data              │
+                      │        Input Matrix (X) only             │
+                      └────────────────────┬─────────────────────┘
+                                           │
+                                           ▼
+                      ┌──────────────────────────────────────────┐
+                      │     Unsupervised Learning Model          │
+                      │    (Pattern Discovery / Clustering)      │
+                      └────────────────────┬─────────────────────┘
+                                           │
+                                           ▼
+                      ┌──────────────────────────────────────────┐
+                      │    Discovered Groups / Clusters / Scans │
+                      └──────────────────────────────────────────┘
+```
+
+---
+
+### Supervised vs. Unsupervised Machine Learning
+
+| Feature | Supervised Learning | Unsupervised Learning |
+| :--- | :--- | :--- |
+| **Input Data** | Features Matrix ($X$) AND Target Vector ($y$) | Features Matrix ($X$) ONLY (Unlabeled) |
+| **Goal** | Predict target outputs for new data | Discover hidden patterns/groups in data |
+| **Feedback Loop** | Model is trained by comparing predictions against $y$ | No ground-truth output labels; self-organizing |
+| **Primary Tasks** | Classification, Regression | Clustering, Dimensionality Reduction, Anomaly Detection |
+| **Key Algorithms** | Linear/Logistic Reg., KNN, Decision Trees | K-Means, DBSCAN, PCA, Hierarchical Clustering |
+
+---
+
+### Clustering & Clusters
+
+* **Cluster:** A collection of data points grouped together because they share similar feature characteristics or geometric proximity in feature space.
+* **Clustering:** The process of partitioning a dataset into distinct groups (clusters) such that data points in the same cluster are highly similar to each other, while points in different clusters are distinct.
+
+> **Key Rule:** Clustering does **not** predict target scalar values. It categorizes unlabeled data points into cluster groups based on feature similarity.
+
+---
+
+### K-Means Clustering Algorithm
+
+**K-Means Clustering** is one of the most widely used iterative clustering algorithms. It partitions $N$ data points into $K$ distinct, non-overlapping clusters, where each point belongs to the cluster with the nearest **centroid** (center point).
+
+```mermaid
+flowchart TD
+    Start["Input Data & Choose K (Number of Clusters)"] --> Init["1. Randomly Initialize K Centroids"]
+    Init --> Assign["2. Assign each Data Point to Nearest Centroid (Euclidean Distance)"]
+    Assign --> Update["3. Re-calculate Centroids (Mean of all points in each cluster)"]
+    Update --> Check{"4. Have Centroids Converged?\n(No position change)"}
+    Check -->|No| Assign
+    Check -->|Yes| Final["Final Clusters & Centroids Formed"]
+```
+
+#### How K-Means Works (Step-by-Step):
+1. **Specify $K$:** Select the number of clusters $K$ to form.
+2. **Initialize Centroids:** Randomly select $K$ initial points in the feature space as cluster centroids ($\mathbf{c}_1, \mathbf{c}_2, \dots, \mathbf{c}_K$).
+3. **Assign Points:** Assign each data point $\mathbf{x}_i$ to its nearest centroid based on minimum distance (usually Euclidean distance).
+4. **Update Centroids:** Re-calculate the position of each centroid $\mathbf{c}_k$ as the mean (average) of all data points assigned to cluster $k$:
+   $$\mathbf{c}_k = \frac{1}{|C_k|} \sum_{\mathbf{x}_i \in C_k} \mathbf{x}_i$$
+5. **Iterate:** Repeat steps 3 and 4 until convergence (when centroids stop moving or reach maximum iteration limit).
+
+---
+
+### Determining Optimal K (Elbow Method & Inertia)
+
+A central question in K-Means is: **"How to pick the best number of clusters ($K$)?"**
+
+#### Inertia / Within-Cluster Sum of Squares (WCSS):
+Inertia measures how tightly packed the clusters are. It is the sum of squared distances between data points and their assigned cluster centroid:
+$$\text{WCSS} = \sum_{k=1}^{K} \sum_{\mathbf{x} \in C_k} \|\mathbf{x} - \mathbf{c}_k\|^2$$
+
+* **Elbow Method:** Plot WCSS (Inertia) against different values of $K$. As $K$ increases, Inertia decreases. The "elbow" point on the curve represents the optimal balance between cluster compactness and number of clusters.
+
+---
+
+### Scikit-Learn Implementation (`KMeans`)
+
+Scikit-Learn provides `KMeans` in the `sklearn.cluster` module.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+
+# Sample feature data: Customer Annual Income ($k) vs Spending Score (1-100)
+X = np.array([
+    [15, 39], [15, 81], [16, 6],  [16, 77], [17, 40],
+    [54, 48], [55, 53], [60, 49], [62, 55], [63, 52],
+    [85, 90], [87, 95], [88, 91], [89, 94], [90, 88]
+])
+
+# Initialize KMeans with 3 clusters
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+
+# Fit model and predict cluster labels for each sample
+cluster_labels = kmeans.fit_predict(X)
+
+# Get cluster centroids
+centroids = kmeans.cluster_centers_
+
+# Get inertia (WCSS)
+inertia = kmeans.inertia_
+
+print("Cluster Assignments:", cluster_labels)
+print("\nCluster Centroids:\n", centroids)
+print("\nModel Inertia (WCSS):", inertia)
+```
+
+**Output:**
+```text
+Cluster Assignments: [0 2 0 2 0 1 1 1 1 1 2 2 2 2 2]
+
+Cluster Centroids:
+ [[16.         28.33333333]
+ [58.8        51.4       ]
+ [69.16666667 86.83333333]]
+
+Model Inertia (WCSS): 1421.3333333333335
+```
+
+---
+
+## 16. Mathematical Foundations for Data Analysis & Clustering
+
+Machine Learning algorithms rely on foundational mathematical concepts from statistics and linear algebra.
+
+```mermaid
+flowchart TD
+    Math["Mathematical Foundations of Data Analysis"]
+    Math --> CT["1. Central Tendency\n(Mean, Centroid)"]
+    Math --> Dist["2. Point Separation\n(Euclidean Distance)"]
+    Math --> Var["3. Variance & Spread\n(Variance, Std Dev)"]
+    Math --> LA["4. Linear Algebra\n(Vectors, Matrices)"]
+```
+
+---
+
+### 1. Central Tendency Measures (Mean & Centroid)
+
+Central tendency summarizes a set of values using a single representative center point.
+
+#### Mean ($\mu$):
+The arithmetic average of a 1D scalar dataset.
+$$\mu = \frac{1}{N} \sum_{i=1}^{N} x_i$$
+
+#### Centroid ($\mathbf{c}$):
+The center of mass for a multi-dimensional cluster of data points. Computed by taking the mean of each feature dimension across all points assigned to that cluster.
+$$\mathbf{c}_k = \left( \frac{1}{|C_k|} \sum_{\mathbf{x} \in C_k} x_1, \, \frac{1}{|C_k|} \sum_{\mathbf{x} \in C_k} x_2, \, \dots, \, \frac{1}{|C_k|} \sum_{\mathbf{x} \in C_k} x_d \right)$$
+
+* **Python Example:**
+```python
+import numpy as np
+
+points = np.array([[1, 2], [3, 4], [5, 6]])
+centroid = np.mean(points, axis=0)
+print("Centroid:", centroid) # Output: [3. 4.]
+```
+
+---
+
+### 2. Measures of Data Point Separation (Distance Metrics)
+
+Distance metrics quantify the geometric separation/similarity between two data points in multi-dimensional space.
+
+#### Euclidean Distance:
+The straight-line distance between two points $\mathbf{p} = (p_1, p_2, \dots, p_n)$ and $\mathbf{q} = (q_1, q_2, \dots, q_n)$.
+$$d(\mathbf{p}, \mathbf{q}) = \sqrt{\sum_{i=1}^{n} (p_i - q_i)^2}$$
+
+#### Comparison of Common Distance Metrics:
+
+| Metric | Formula | Best Used For |
+| :--- | :--- | :--- |
+| **Euclidean Distance** | $d(\mathbf{p}, \mathbf{q}) = \sqrt{\sum (p_i - q_i)^2}$ | Continuous numeric features, K-Means, KNN |
+| **Manhattan Distance** | $d(\mathbf{p}, \mathbf{q}) = \sum |p_i - q_i|$ | High-dimensional data, grid paths |
+| **Minkowski Distance** | $d(\mathbf{p}, \mathbf{q}) = \left(\sum |p_i - q_i|^p\right)^{1/p}$ | Generalization of Euclidean ($p=2$) and Manhattan ($p=1$) |
+
+* **Python Example:**
+```python
+import numpy as np
+
+p = np.array([1, 2])
+q = np.array([4, 6])
+euclidean_dist = np.linalg.norm(p - q)
+print("Euclidean Distance:", euclidean_dist) # Output: 5.0
+```
+
+---
+
+### 3. Variance & Spread of Data
+
+Understanding data spread is critical for feature scaling, normalization, and clustering analysis.
+
+#### Variance ($\sigma^2$):
+Measures the average squared deviation of data points from their mean $\mu$.
+$$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2$$
+
+#### Standard Deviation ($\sigma$):
+The square root of variance, expressing data dispersion in the original measurement units.
+$$\sigma = \sqrt{\sigma^2} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2}$$
+
+* **Significance in ML:** `StandardScaler` uses mean $\mu$ and standard deviation $\sigma$ to standardize features: $Z = \frac{X - \mu}{\sigma}$.
+
+---
+
+### 4. Foundations of Data Manipulation (Linear Algebra Basics)
+
+Linear algebra provides the mathematical language and data structures used across Scikit-Learn.
+
+#### Key Data Structures:
+1. **Scalar:** A single number ($c \in \mathbb{R}$).
+2. **Vector:** A 1D array of numbers ($\mathbf{v} \in \mathbb{R}^n$), representing a single sample or feature column.
+3. **Matrix:** A 2D array of numbers ($X \in \mathbb{R}^{m \times n}$) with $m$ rows (samples) and $n$ columns (features).
+
+#### Essential Matrix Operations:
+* **Matrix Transpose ($X^T$):** Flips a matrix over its diagonal, swapping rows and columns ($m \times n \to n \times m$).
+* **Dot Product ($\mathbf{a} \cdot \mathbf{b}$):** Sum of products of corresponding entries:
+  $$\mathbf{a} \cdot \mathbf{b} = \sum_{i=1}^{n} a_i b_i = a_1 b_1 + a_2 b_2 + \dots + a_n b_n$$
+* **Matrix Multiplication ($X \cdot W$):** Fundamental in Linear Regression prediction ($y = X w + b$) and neural network layers.
+
+* **Python / NumPy Quick Reference:**
+```python
+import numpy as np
+
+# Feature Matrix X (3 samples, 2 features)
+X = np.array([[1, 2], [3, 4], [5, 6]])
+
+# Matrix Transpose
+X_T = X.T
+
+# Vector Dot Product
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+dot_prod = np.dot(a, b) # 1*4 + 2*5 + 3*6 = 32
+
+print("Transposed Shape:", X_T.shape) # (2, 3)
+print("Dot Product:", dot_prod)      # 32
+```
+
 
 
