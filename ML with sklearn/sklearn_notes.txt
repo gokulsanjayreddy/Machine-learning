@@ -236,3 +236,37 @@ The 5 step process of KMEANS :
 -> recalculate the centers of each cluster (by moving the center of the group to the mean or center point - simultaneously moving the center point to the nearest data point)
 -> repeat the process until the centers don't change 
 
+ Elbow method for picking the best value of K : 
+    Inertia : The amount the dots are spread out from the center 
+    -> the inertia is calculated as Sum of squares of distances of the points from their assigned center (for each cluster)
+    # we want the minimum inertia
+    Elbow point :  where the curve bends (no of clusters vs inertia)
+    
+syntax :
+
+import pandas as pd 
+srom sklearn.cluster import KMeans 
+import matplotlib.pyplot as plt 
+
+# sample data 
+data = {
+    "Costumers" : ['Gokul' , 'Kavitha' , 'Magesh' , 'Vetri' , 'Divya' , 'Priya' , 'Sanjay' , 'Deepa' , 'Karthik' , 'Anitha'],
+    "Age" : [23,24,25,26,27,28,29,30,31,32],
+    "Spending" : [10,20,30,40,50,60,70,80,90,100]
+}
+df = pd.DataFrame(data)
+X = df [['Age','Spending']]
+model = KMeans(n_clusters=3,random_state=42,n_init="10")#random_state = to get the same output every time #n_init = no of times we should try clustering 
+# always use random_state to get the same output everytime 
+model.fit(X)
+df['Group'] = model.fit_predict(X)
+plt.figure(figsize=(6,5))
+for group in df['Group'].unique():
+    cluster = df[df['Group'] == group]
+    plt.scatter(cluster['Age'], cluster['Spending'], label=f'Group {group}')
+
+plt.xlabel("Age")
+plt.ylabel("Spending")
+plt.title("Customer Spending (k-means)")
+plt.legend()
+plt.show()
