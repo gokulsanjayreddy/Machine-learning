@@ -21,6 +21,11 @@
 13. [Classification Algorithms](#13-classification-algorithms)
     - [Logistic Regression](#1-logistic-regression)
     - [K-Nearest Neighbors (KNN)](#2-k-nearest-neighbors-knn)
+    - [Decision Tree Classifier](#3-decision-tree-classifier)
+14. [Model Evaluation Metrics](#14-model-evaluation-metrics)
+    - [Classification Metrics](#1-classification-metrics)
+    - [Confusion Matrix](#2-confusion-matrix)
+    - [Regression Metrics](#3-regression-metrics)
 
 ---
 
@@ -488,4 +493,226 @@ print("Predicted Class (0 = Medium, 1 = Large):", prediction)
 ```
 
 ---
+
+### 3. Decision Tree Classifier
+A **Decision Tree Classifier** is a non-parametric supervised learning algorithm that works like a flowchart. It breaks down a dataset into smaller and smaller subsets by asking a sequence of conditional (if-else) questions about feature attributes, ultimately leading to a classification decision at the leaf nodes.
+
+```mermaid
+flowchart TD
+    Root["Root Node: Is Feature X <= 5?"] -->|Yes| BranchA["Is Feature Y <= 10?"]
+    Root -->|No| ClassB["Class B (Leaf Node)"]
+    BranchA -->|Yes| ClassA["Class A (Leaf Node)"]
+    BranchA -->|No| ClassB2["Class B (Leaf Node)"]
+```
+
+#### Key Characteristics & Best Practices:
+* **Flowchart Architecture:** Easy to interpret and visualize decision boundaries.
+* **Distinct Instruction/Classes:** Performs best when feature attributes have clear, logical separation between target classes.
+* **Avoid Overfitting:** Deep trees with many branches can memorize noise in training data (overfitting). Techniques like limiting `max_depth` or minimum samples per split help preserve generalizability.
+
+#### Scikit-Learn Implementation (`DecisionTreeClassifier`):
+
+```python
+import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+# Sample dataset (Features: [Age, Income_Tier]; Target: 0 = No Buy, 1 = Buy)
+X = np.array([
+    [22, 1],
+    [25, 1],
+    [47, 2],
+    [52, 3],
+    [46, 3],
+    [56, 2]
+])
+y = np.array([0, 0, 1, 1, 1, 1])
+
+# Initialize Decision Tree Classifier
+model = DecisionTreeClassifier(random_state=42)
+
+# Train the model
+model.fit(X, y)
+
+# Predict for a new customer (Age=30, Income_Tier=2)
+prediction = model.predict([[30, 2]])[0]
+
+print("Prediction (0 = No Buy, 1 = Buy):", prediction)
+```
+
+---
+
+## 14. Model Evaluation Metrics
+
+Evaluating model performance is essential to understand how well a trained estimator generalizes to unseen test data. Scikit-Learn provides a comprehensive suite of metrics in the `sklearn.metrics` module for classification and regression tasks.
+
+```mermaid
+flowchart TD
+    Metrics["Scikit-Learn Evaluation Metrics (sklearn.metrics)"]
+    Metrics --> ClassMetrics["Classification Metrics"]
+    Metrics --> RegMetrics["Regression Metrics"]
+
+    ClassMetrics --> Accuracy["Accuracy Score"]
+    ClassMetrics --> Precision["Precision Score"]
+    ClassMetrics --> Recall["Recall Score"]
+    ClassMetrics --> F1["F1 Score"]
+    ClassMetrics --> CM["Confusion Matrix"]
+
+    RegMetrics --> MAE["Mean Absolute Error (MAE)"]
+    RegMetrics --> MSE["Mean Squared Error (MSE)"]
+    RegMetrics --> RMSE["Root Mean Squared Error (RMSE)"]
+```
+
+---
+
+### 1. Classification Metrics
+
+Classification metrics measure how accurately a model categorizes data samples into discrete class labels.
+
+#### Key Metrics & Mathematical Definitions:
+
+1. **Accuracy:** Measures the fraction of total predictions that the model got correct.
+   $$\text{Accuracy} = \frac{\text{Number of Correct Predictions}}{\text{Total Predictions}} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
+2. **Precision:** Measures the proportion of positive predictions that were actually correct. Answers the question: *When the model predicts positive, how often is it right?*
+   $$\text{Precision} = \frac{TP}{TP + FP}$$
+
+3. **Recall (Sensitivity):** Measures the proportion of actual positive samples that were correctly identified by the model. Answers the question: *Out of all real positive instances, how many did the model capture?*
+   $$\text{Recall} = \frac{TP}{TP + FN}$$
+
+4. **F1-Score:** The harmonic mean of Precision and Recall. It balances both metrics and provides a single score, especially useful when dealing with imbalanced class distributions.
+   $$\text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2 \cdot TP}{2 \cdot TP + FP + FN}$$
+
+#### Scikit-Learn Implementation:
+
+```python
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+# True target labels (y_test) vs Model predictions (y_pred)
+y_test = [0, 1, 0, 1, 1, 1, 0]
+y_pred = [1, 0, 0, 1, 0, 1, 0]
+
+# Calculate classification evaluation metrics
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+recall = recall_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+
+print("Accuracy :", accuracy)
+print("Precision:", precision)
+print("Recall   :", recall)
+print("F1 Score :", f1)
+```
+
+**Output:**
+```text
+Accuracy : 0.5714285714285714
+Precision: 0.6666666666666666
+Recall   : 0.5
+F1 Score : 0.5714285714285715
+```
+
+---
+
+### 2. Confusion Matrix
+
+A **Confusion Matrix** is a structured tabular summary that visualizes the performance of a classification model by comparing actual ground-truth labels against predicted labels.
+
+#### Components of a 2x2 Confusion Matrix:
+
+```
+                        Predicted Class
+                      Negative (0)    Positive (1)
+         ┌───────────────────────────┬───────────────────────────┐
+Actual   │ True Negative  (TN)       │ False Positive (FP)       │
+Negative │ - Actually False (0)      │ - Actually False (0)      │
+ (0)     │ - Predicted False (0)     │ - Machine predicted (1)   │
+         ├───────────────────────────┼───────────────────────────┤
+Actual   │ False Negative (FN)       │ True Positive  (TP)       │
+Positive │ - Actually True (1)       │ - Actually True (1)       │
+ (1)     │ - Machine predicted (0)   │ - Predicted True (1)      │
+         └───────────────────────────┴───────────────────────────┘
+```
+
+* **True Positive (TP):** Ground truth is positive ($1$), and model predicted positive ($1$).
+* **True Negative (TN):** Ground truth is negative ($0$), and model predicted negative ($0$).
+* **False Positive (FP - Type I Error):** Ground truth is negative ($0$), but model incorrectly predicted positive ($1$).
+* **False Negative (FN - Type II Error):** Ground truth is positive ($1$), but model incorrectly predicted negative ($0$).
+
+> **Real-World Impact:** False Positives and False Negatives carry different domain costs. For instance, in medical diagnosis, a **False Negative** (failing to detect a disease) can be far more critical than a False Positive (requesting a re-test).
+
+#### Scikit-Learn Implementation:
+
+```python
+from sklearn.metrics import confusion_matrix
+
+# Ground truth vs Predictions
+y_test = [0, 1, 0, 1, 1, 1, 0]
+y_pred = [1, 0, 0, 1, 0, 1, 0]
+
+# Generate confusion matrix
+cm = confusion_matrix(y_test, y_pred)
+
+print("Confusion Matrix:")
+print(cm)
+```
+
+**Output Matrix Interpretation:**
+```text
+[[2 1]
+ [2 2]]
+```
+* **Row 0, Column 0 (TN):** `2` — True Negatives
+* **Row 0, Column 1 (FP):** `1` — False Positives
+* **Row 1, Column 0 (FN):** `2` — False Negatives
+* **Row 1, Column 1 (TP):** `2` — True Positives
+
+---
+
+### 3. Regression Metrics
+
+Regression metrics quantify the difference (error) between continuous predicted numerical values ($\hat{y}$) and actual continuous values ($y$).
+
+#### Key Regression Metrics:
+
+1. **Mean Absolute Error (MAE):** The average of absolute differences between actual values and predicted values. Measures error magnitude without considering direction.
+   $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+
+2. **Mean Squared Error (MSE):** The average of squared differences between actual values and predicted values. By squaring errors, it heavily penalizes larger outliers/errors.
+   $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+
+3. **Root Mean Squared Error (RMSE):** The square root of MSE. Converts error metric units back to the original target variable scale for intuitive interpretation.
+   $$\text{RMSE} = \sqrt{\text{MSE}} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+
+#### Scikit-Learn Implementation:
+
+```python
+import numpy as np
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+# Actual continuous values vs Model predicted values
+real_scores = [1, 2, 3, 4, 5]
+predicted_scores = [1, 3, 5, 7, 9]
+
+# Evaluate Mean Absolute Error (MAE)
+mae = mean_absolute_error(real_scores, predicted_scores)
+print("MAE :", mae)
+
+# Evaluate Mean Squared Error (MSE)
+mse = mean_squared_error(real_scores, predicted_scores)
+print("MSE :", mse)
+
+# Evaluate Root Mean Squared Error (RMSE)
+rmse = mse ** 0.5
+print("RMSE:", rmse)
+```
+
+**Output:**
+```text
+MAE : 2.0
+MSE : 6.0
+RMSE: 2.449489742783178
+```
+
+---
+
 
