@@ -433,12 +433,12 @@ Row 1, Col 1 - True positive (2)
 ### 3. Regression Metrics (MAE, MSE, RMSE)
 
 * **Mean Absolute Error (MAE):** How far the model is predicting in comparison with actual value.
-  $$\text{MAE} = |\text{actual\_value} - \text{predicted\_value}|$$
-  $$\text{MAE} = \frac{\sum |\text{actual} - \text{predicted}|}{\text{total\_samples}}$$
+  $$\text{MAE} = |\text{actual value} - \text{predicted value}|$$
+  $$\text{MAE} = \frac{\sum |\text{actual value} - \text{predicted value}|}{\text{total samples}}$$
 
 * **Mean Squared Error (MSE):** Similar to MAE but it squares the difference.
-  $$\text{MSE} = (\text{actual\_value} - \text{predicted\_value})^2$$
-  $$\text{MSE} = \frac{\sum (\text{actual} - \text{predicted})^2}{\text{total\_samples}}$$
+  $$\text{MSE} = (\text{actual value} - \text{predicted value})^2$$
+  $$\text{MSE} = \frac{\sum (\text{actual value} - \text{predicted value})^2}{\text{total samples}}$$
 
 * **Root Mean Squared Error (RMSE):** Square root of MSE.
   $$\text{RMSE} = \sqrt{\text{MSE}}$$
@@ -486,7 +486,7 @@ Foundational statistical and linear algebra concepts for data analysis & cluster
 2. **Measures of Data Point Separation:**
    * **Euclidean Distance:** Straight line distance between two points $d(p, q) = \sqrt{\sum (p_i - q_i)^2}$.
 3. **Variance & Spread of Data:**
-   * **Variance ($\sigma^2$):** Measure of spread $\frac{\sum (x_i - \mu)^2}{N}$.
+   * **Variance ($\sigma^2$):** Measure of spread $\sigma^2 = \frac{\sum (x_i - \mu)^2}{N}$.
    * **Standard Deviation ($\sigma$):** Square root of variance ($\sqrt{\sigma^2}$).
 4. **Foundations of Data Manipulation:**
    * **Basic Linear Algebra:** Scalars, vectors, feature matrices, and matrix manipulation.
