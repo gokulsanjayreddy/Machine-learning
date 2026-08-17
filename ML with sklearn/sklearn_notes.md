@@ -32,6 +32,10 @@
     - [K-Means Clustering & 5-Step Process](#k-means-clustering--5-step-process)
     - [Elbow Method & Inertia](#elbow-method--inertia)
     - [Scikit-Learn K-Means Implementation](#scikit-learn-k-means-implementation)
+15. [Principal Component Analysis (PCA)](#15-principal-component-analysis-pca)
+    - [3 Problems of High-Dimensional Data](#3-problems-of-high-dimensional-data)
+    - [Dimensionality Reduction](#dimensionality-reduction)
+    - [Scikit-Learn PCA Implementation](#scikit-learn-pca-implementation)
 
 ---
 
@@ -534,7 +538,7 @@ X = df[['Age', 'Spending']]
 
 # random_state = to get the same output every time
 # n_init = number of times we should try clustering
-model = KMeans(n_clusters=3, random_state=42, n_init="10")
+model = KMeans(n_clusters=3, random_state=42, n_init=10)
 model.fit(X)
 
 df['Group'] = model.fit_predict(X)
@@ -550,3 +554,84 @@ plt.title("Customer Spending (k-means)")
 plt.legend()
 plt.show()
 ```
+
+---
+
+## 15. Principal Component Analysis (PCA)
+
+Helps in removing the less important columns and keeping the most important columns.
+
+---
+
+### 3 Problems of High-Dimensional Data
+
+When working with high-dimensional data (datasets with many features/columns), three main problems arise:
+
+```mermaid
+flowchart TD
+    HighDim["High-Dimensional Data (Many Columns)"]
+    HighDim --> Prob1["1. Model Training Becomes Slower"]
+    HighDim --> Prob2["2. Visualization Becomes Harder"]
+    HighDim --> Prob3["3. Overfitting Risk Increases"]
+```
+
+* **Model training becomes slower:** Processing many features requires significantly more computational power and time.
+* **Visualization becomes harder:** It is difficult to plot and visualize data beyond 2D or 3D.
+* **Overfitting:** Too many features can cause the model to learn noise rather than signal.
+
+---
+
+### Dimensionality Reduction
+
+To reduce these problems, we use **Dimensionality Reduction**.
+
+> **Core Idea:** While performing dimensionality reduction, we try to keep the data intact without deleting the actual important information (like converting detailed data into a summary).
+
+---
+
+### Scikit-Learn PCA Implementation
+
+Using `PCA` from `sklearn.decomposition` along with `StandardScaler` to reduce high-dimensional data into 2 principal components:
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler  # used to scale data, otherwise it is biased towards high values
+from sklearn.decomposition import PCA
+
+# Sample high-dimensional data
+data = {
+    'Age': [23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
+    'Income': [20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000],
+    'Spending': [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+    'Savings': [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+}
+
+df = pd.DataFrame(data)
+
+# Scaling data before PCA (essential to avoid bias towards large numerical scales)
+scalar = StandardScaler()
+scaled_data = scalar.fit_transform(df)
+
+# Deduce high-component data into just 2 components / columns
+pca = PCA(n_components=2)
+pca_result = pca.fit_transform(scaled_data)  # applying PCA to the scaled data
+
+pca_df = pd.DataFrame(data=pca_result, columns=['PCA_1', 'PCA_2'])
+
+# Calculate the amount of data/variance we should actually keep
+explained_variance = pca.explained_variance_ratio_
+print('Variance captured by each PCA component:')
+print(np.round(explained_variance * 100, 2))
+
+# Visualization
+plt.figure(figsize=(5, 3))
+plt.scatter(pca_df['PCA_1'], pca_df['PCA_2'], color='black')
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("PCA")
+plt.grid(True)
+plt.show()
+```
+
