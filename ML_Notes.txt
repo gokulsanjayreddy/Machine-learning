@@ -157,4 +157,84 @@ Example of 4D Tensors:
     we can observe 4D tensors in the domain of image processing - images are typically represented as 3D tensors (height , width , channels) , and a collection of these images form a 4D tensor... and images are basically 3D sensors which contains layers of 2d tensors of RGB
 Example of 5D Tensors :
     we can call a vedio is a collection of images (which are 4D tensors), so the collection of vedios is a 5D tensor..
-     
+    
+Framing a ML problem:
+-> conveting a business problem to ML problem
+    take an example of netflix -
+    for increasing the revenue of the company - can increase the incoming customers / charge more / stop the existing costumers going out
+    -> decresing the churn rate of the company
+    Buisiness problem -> incresing the revenue      TO
+    mathematical problem -> decresing the churn rate 
+    Identify the type of problem : 
+    -> see the big picture 
+        in this case to decrese the churn rate , we have to identify who is leaving the platform 
+        then plan a solution for retaining the person to not leave the platform
+    like generate a score of the probability that a person is leaving the platform and give discount to retain the person accordingly
+ -> get an idea of the current solution
+ -> get the data that is required to solve the problem (take time to get the actual data to get better results)
+ -> get an idea of the metrics to measure
+ -> get what prcess to be implemented online ML or Batch ML (in this case (netflix case)preferrably online ML )
+ -> check assumptions - to check the availability of data availability or etc.. to be available 
+                      - to change the model according to different locations of the world(in this case)
+
+Gathering and working with data:
+- working with csv files
+- working with JSON and SQL data
+- fetching data from an API
+- Web scraping
+
+handling csv:
+csv - comma seperated values 
+tsv - tab seperated values
+-> importing pandas
+import pandas as pd
+-> Opening local csv file 
+df = pd.read_csv('path')
+-> opening csv from an url
+import requests
+from io import stringIO
+url = 'url'
+headers = {"User-Agent": "Mozilla/5.0"}
+req = requests.get(url, headers = headers)
+data = stringID(req.text)
+pd.read_csv(data)
+#or we can directly do this
+import pandas as pd
+
+url = "https://example.com"
+df = pd.read_csv(url)
+
+# View the first few rows
+print(df.head())
+
+-> sep parameter
+pd.read_csv('dataname.tsv',sep='\t') #seperated by tab
+#in the above if there are no column names we can pass a names list that contains column names that automatically assigns column names to the columns
+-> if there are two or more index functions we can use index_col while using the read_csv to make sure that only one column exists
+-> if the header / column names are treated as the rows we canuse header = 1 while reading the csv file
+pd.read_csv('x.csv',header =1)
+-> only using required columnswhile reading
+pd.read_csv('x.csv',usecols=[col list])
+-> squeeze parameters
+pd.read_csv('x.csv',squeeze =True) #it becomes a series instead of df
+-> to skip rows
+pd.read_csv('x.csv',skiprows =[skip index list])
+-> to import certain amount of rows 
+pd.read_csv('x.csv',nrows =no of rows to be selected)
+-> if the dataset has another encoding we have to change the encoding / pass the value of the encoding of the data
+pd.read_csv('x.csv',encoding = 'type of encoding')
+-> skip bad lines (which has like less no of parameters than the ones that are in the table)
+pd.read_csv('x.csv',error_bad_lines = False)
+-> dtypes parameter(over writing the data)
+pd.read_csv('x.csv',dtype={'colname':int(type)})#convert the data type from one to another
+-> handling dataset
+pd.read_csv('x.csv',parse_dates=[col names]) #convert str type date into date time type
+-> convertors
+pd.read_csv('x.csv',convertors = {'col':transformation})
+#here transformation is basically a function that transforms the given value into another
+-> na_values parameter
+#specify the nan values
+pd.read_csv('x.csv',na_values=[list of values that has to be considered as NAN values])
+-> Loading huge data sets in chunks 
+pd.read_csv('x.csv',chunksize=size of each chunk of data) #this would be a container of data sets we can loop around these chunks and can find the values
+
