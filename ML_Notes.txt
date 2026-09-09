@@ -238,3 +238,56 @@ pd.read_csv('x.csv',na_values=[list of values that has to be considered as NAN v
 -> Loading huge data sets in chunks 
 pd.read_csv('x.csv',chunksize=size of each chunk of data) #this would be a container of data sets we can loop around these chunks and can find the values
 
+Working with JSON and SQL files:
+JSON - unique and can be used by almost every programming languages 
+SQL - structured query language - directly getting the data from the database
+
+-> working with JSON :
+import pandas as pd
+pd.read_json('file name')
+#we can use similar functions to preform all the operations as we have in the read_csv & we can also load it from a url(similar to csv)
+
+-> working with SQL
+use xampp - create a new database and import the sql file , then convert it into pandas df
+- install a library mysql.connector to serve as a bridge between sql and py 
+- import the library and then connect 
+- it creates a connection variable that help us to proceed further with the data
+- use pd.read_sql_query('select from where',conn variable)
+- we can also manupulate the data using SQL
+- we can use all other functions that we used in the read_csv fun.
+
+Fetching data from an API :
+API - application programming interface 
+- used to communicate between two softwares (data pipelines)
+- when we hit an api key in a web browser it gives data majorly in the form of json(can use json viewer to visualize the JSON data)
+code:
+import pandas as pd
+import requests # to create http requests using python
+response = requests.get('url') #assign data to responce variable
+response.json() #convert the data into JSON format
+pd.DataFrame(response.json()) #pass the reqired data columns to convert it into a df
+# if there are more pages then loop the code across all the pages
+
+Web scraping :
+    extract data from a website like without an API
+- we have to hit each and every page of the website that out required data is present 
+- If the pages are indexed according to the data we can loop throught the data 
+Syntax/code :
+
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+# we cannot hit the page directly as we don't have any permission to access
+# so we have to pass a header to make it understand that the request is coming from a computer and not a bot
+header = {user reqest}
+webpage =request.get(hit the url here)
+-> here we get the HTML of the url , we have to convert it into the necessary data using BeautifulSoup
+soup = BeautifulSoup(webpage , 'lxml') # used to make parsing in HTML easier 
+print(soup.prettify()) # clearly display the HTML
+# now analize the HTML of the page then we can extract the necessary data by looping through the div's in the web
+soup.find_all('h1')# gives the list of h1 (heading 1) in the webpage
+# now we can use all these lists to extract the data
+# we can seperate different values in teh website then we can get all the individual data we require
+NOTE : We should inspect the whole website to knoe the class and differnt div variable names in the webpage
+
+
