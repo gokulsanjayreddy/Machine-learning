@@ -444,3 +444,1374 @@ soup.find_all('h1')  # List of all <h1> tags
 ```
 
 **Note:** Must inspect the entire website to know class names and div variable names for extraction.
+
+---
+
+## 10. Understanding Data (Descriptive Statistics)
+
+Before training machine learning algorithms, analyzing dataset geometry, data types, missing records, duplicates, and initial statistical parameters is critical.
+
+### **The 7 Fundamental Questions for Tabular Data**
+
+1. **How big is the data?**
+2. **How does the data look like?**
+3. **What is the data type of the columns?**
+4. **Are there any missing values?**
+5. **How does the data look mathematically?**
+6. **Are there any duplicate values?**
+7. **How is the correlation between columns?**
+
+---
+
+### **1. Data Size & Dimensions**
+
+```python
+import pandas as pd
+df = pd.read_csv('train.csv')
+
+# Returns tuple representing (rows, columns)
+df.shape
+```
+
+---
+
+### **2. Previewing the Data**
+
+```python
+# View top n rows (default 5)
+df.head()
+
+# View bottom n rows
+df.tail()
+
+# View random n rows (prevents bias from ordered or grouped datasets)
+df.sample(5)
+```
+
+---
+
+### **3. Data Types & Memory Usage**
+
+```python
+# Detailed summary: column data types, non-null counts, and memory footprint
+df.info()
+```
+
+---
+
+### **4. Missing Values Detection**
+
+```python
+# Returns total count of missing/NaN values per column
+df.isnull().sum()
+```
+
+---
+
+### **5. Mathematical Summary (Descriptive Stats)**
+
+```python
+# Generates 5-number summary (min, 25%, 50%, 75%, max), mean, count, and std for numerical columns
+df.describe()
+```
+
+---
+
+### **6. Duplicate Values Detection**
+
+```python
+# Returns total count of duplicated rows across the dataset
+df.duplicated().sum()
+```
+
+---
+
+### **7. Feature Correlation**
+
+**Correlation** measures the strength and direction of a linear relationship between two numerical variables.
+
+```python
+# Pearson correlation coefficient matrix between all numerical columns
+df.corr()
+
+# Correlation of all numerical features with a specific target column
+df.corr()['Survived']
+```
+
+| Value of Pearson Coefficient ($r$) | Relationship | Interpretation |
+| :--- | :--- | :--- |
+| $+1$ | Perfect Positive Correlation | Both variables increase simultaneously |
+| $0$ | No Linear Correlation | No linear relationship between variables |
+| $-1$ | Perfect Negative Correlation | One variable increases as the other decreases |
+
+> **Key Takeaway:** Always inspect `df.sample()` over `df.head()` during initial analysis to avoid misleading conclusions from sorted or grouped rows, and examine `df.corr()['target']` to instantly identify linear predictors.
+
+---
+
+## 11. Exploratory Data Analysis (EDA): Univariate Analysis
+
+**Univariate Analysis** is the analysis of a single variable/feature in isolation to understand its frequency distribution, spread, central tendency, and anomalies.
+
+```mermaid
+flowchart TD
+    EDA["Univariate Analysis"]
+    EDA --> Cat["Categorical Data"]
+    EDA --> Num["Numerical Data"]
+
+    Cat --> CP["Countplot (Frequency Counts)"]
+    Cat --> PC["Pie Chart (Percentage Share)"]
+
+    Num --> Hist["Histogram (Grouped Frequencies/Bins)"]
+    Num --> Dist["Distplot / KDE (Probability Density Function)"]
+    Num --> Box["Box Plot (5-Number Summary & Outliers)"]
+```
+
+---
+
+### **1. Categorical Data Analysis**
+
+**Countplot:**
+Bar chart representing the frequency/count of observations in each category.
+
+```python
+import seaborn as sns
+
+# Frequency plot for categorical column
+sns.countplot(df['Embarked'])
+
+# Equivalent using pandas
+df['Survived'].value_counts().plot(kind='bar')
+```
+
+**Pie Chart:**
+Visualizes the percentage share distribution of categorical classes.
+
+```python
+# Percentage representation with 2 decimal precision
+df['Sex'].value_counts().plot(kind='pie', autopct='%.2f')
+```
+
+---
+
+### **2. Numerical Data Analysis**
+
+**Histogram:**
+Discretizes continuous numerical values into consecutive, non-overlapping intervals (bins) to plot frequency counts.
+
+```python
+import matplotlib.pyplot as plt
+
+# Plot histogram with custom bin intervals
+plt.hist(df['Age'], bins=5)
+```
+
+**Distribution Plot (Distplot / KDE):**
+Combines histogram bars with a Kernel Density Estimate (KDE) curve representing the continuous Probability Density Function ($PDF$).
+
+* The total area under the KDE curve equals $1$.
+* Provides probability density across continuous ranges.
+
+```python
+# Distribution plot with KDE curve
+sns.distplot(df['Age'])
+```
+
+**Skewness:**
+Measures the asymmetry of the probability distribution of a real-valued random variable.
+
+* $Skew = 0$: Perfectly symmetric (Normal / Gaussian distribution)
+* $Skew > 0$: Positively skewed / Right-skewed (tail extends towards right)
+* $Skew < 0$: Negatively skewed / Left-skewed (tail extends towards left)
+
+```python
+# Calculate skewness metric
+df['Age'].skew()
+```
+
+**Box Plot:**
+Visual representation of the 5-number summary and an effective tool for detecting outliers.
+
+* **5-Number Summary:**
+  1. Minimum (whisker threshold): $Q1 - 1.5 \times IQR$
+  2. First Quartile ($Q1$): 25th percentile
+  3. Median / Second Quartile ($Q2$): 50th percentile
+  4. Third Quartile ($Q3$): 75th percentile
+  5. Maximum (whisker threshold): $Q3 + 1.5 \times IQR$
+* **Interquartile Range ($IQR$):** $IQR = Q3 - Q1$
+* Any data point lying outside $[Q1 - 1.5 \times IQR, Q3 + 1.5 \times IQR]$ is classified as an **outlier**.
+
+```python
+# Box plot for outlier detection
+sns.boxplot(df['Age'])
+```
+
+---
+
+### **3. Descriptive Summary Functions**
+
+```python
+# Basic statistical aggregations
+df['Age'].min()
+df['Age'].max()
+df['Age'].mean()
+df['Age'].median()
+df['Age'].std()
+df['Age'].skew()
+```
+
+> **Key Takeaway:** Box plots utilize the Interquartile Range ($IQR$) rule to isolate extreme outliers, whereas the Kernel Density Estimate ($KDE$) curve in distplots reveals whether feature distributions deviate from normality via skewness.
+
+---
+
+## 12. Exploratory Data Analysis (EDA): Bivariate and Multivariate Analysis
+
+**Bivariate Analysis** examines the relationship and dependencies between two variables simultaneously, whereas **Multivariate Analysis** explores patterns, correlations, and clusters across three or more variables.
+
+```mermaid
+flowchart TD
+    EDA["Bivariate & Multivariate Analysis"]
+    EDA --> NumNum["Numerical - Numerical"]
+    EDA --> NumCat["Numerical - Categorical"]
+    EDA --> CatCat["Categorical - Categorical"]
+    EDA --> Multi["Multivariate"]
+
+    NumNum --> Scatter["Scatter Plot"]
+    NumNum --> Line["Line Plot (Time Series)"]
+
+    NumCat --> Bar["Bar Plot (Mean & Spread)"]
+    NumCat --> BBox["Box Plot"]
+    NumCat --> BDist["KDE / Distplot Overlay"]
+
+    CatCat --> Heat["HeatMap (Contingency Table)"]
+    CatCat --> Clust["ClusterMap (Hierarchical Clustering)"]
+
+    Multi --> Pair["Pairplot (All Combinations)"]
+```
+
+---
+
+### **1. Numerical - Numerical Analysis**
+
+**Scatter Plot:**
+Plots individual data points on Cartesian coordinates to observe correlation, direction, and clusters between two continuous features.
+
+```python
+import pandas as pd
+import seaborn as sns
+
+tips = sns.load_dataset('tips')
+
+# Bivariate scatter plot
+sns.scatterplot(x=tips['total_bill'], y=tips['tip'])
+
+# Multivariate scatter plot using hue, style, and size
+sns.scatterplot(
+    x=tips['total_bill'],
+    y=tips['tip'],
+    hue=tips['sex'],       # Categorical color differentiation
+    style=tips['smoker'],  # Marker symbol differentiation
+    size=tips['size']      # Marker magnitude differentiation
+)
+```
+
+**Line Plot:**
+Used primarily for continuous or sequential data (e.g., time series) to identify temporal trajectories and trends.
+
+```python
+flights = sns.load_dataset('flights')
+
+# Aggregate numerical values across time intervals
+yearly_flights = flights.groupby('year').sum().reset_index()
+
+# Trend line plot
+sns.lineplot(x=yearly_flights['year'], y=yearly_flights['passengers'])
+```
+
+---
+
+### **2. Numerical - Categorical Analysis**
+
+**Bar Plot:**
+Displays aggregated numerical metrics (default is the mean) across discrete categorical groupings, including confidence interval error margins.
+
+```python
+titanic = pd.read_csv('train.csv')
+
+# Mean age across passenger classes partitioned by sex
+sns.barplot(x=titanic['Pclass'], y=titanic['Age'], hue=titanic['Sex'])
+```
+
+**Box Plot:**
+Compares the median, interquartile spread, and outlier distribution of a numerical variable across discrete categorical segments.
+
+```python
+# Age distribution across sexes partitioned by survival outcome
+sns.boxplot(x=titanic['Sex'], y=titanic['Age'], hue=titanic['Survived'])
+```
+
+**Distplot / KDE Overlay:**
+Overlays estimated Probability Density Functions ($PDF$) of a numerical feature split across target categories.
+
+```python
+# Distribution comparison between survival classes
+sns.distplot(titanic[titanic['Survived'] == 0]['Age'], hist=False, label='Not Survived')
+sns.distplot(titanic[titanic['Survived'] == 1]['Age'], hist=False, label='Survived')
+```
+
+---
+
+### **3. Categorical - Categorical Analysis**
+
+**Contingency Table (`pd.crosstab`):**
+Computes joint frequency distribution counts or proportion percentages across two categorical columns.
+
+```python
+# Cross-tabulation table
+contingency_table = pd.crosstab(titanic['Pclass'], titanic['Survived'])
+print(contingency_table)
+
+# Percentage survival by embarkation port
+survival_rate = titanic.groupby('Embarked').mean()['Survived'] * 100
+```
+
+**HeatMap:**
+Visualizes cross-tabulated contingency tables or correlation matrices as color-encoded grid matrices.
+
+```python
+# Heatmap of cross-tabulated categories
+sns.heatmap(pd.crosstab(titanic['Pclass'], titanic['Survived']), annot=True, fmt='d')
+```
+
+**ClusterMap:**
+Performs hierarchical clustering on matrix rows and columns using distance metrics, organizing related categories into dendrogram groupings.
+
+```python
+# Hierarchical clustering of category relationships
+sns.clustermap(pd.crosstab(titanic['Parch'], titanic['Survived']))
+
+# Clustered heatmap on pivoted time-series matrix
+flight_matrix = flights.pivot_table(values='passengers', index='month', columns='year')
+sns.clustermap(flight_matrix)
+```
+
+---
+
+### **4. Multivariate Analysis**
+
+**Pairplot:**
+Constructs a pairwise matrix of scatter plots for all numerical feature combinations, with univariate distributions (histograms/KDE) along the main diagonal.
+
+```python
+iris = sns.load_dataset('iris')
+
+# Pairwise feature matrix colored by class label
+sns.pairplot(iris, hue='species')
+```
+
+---
+
+### **Summary of Bivariate & Multivariate Techniques**
+
+| Comparison Type | Visualization Method | Primary Seaborn Function | Core Objective |
+| :--- | :--- | :--- | :--- |
+| **Numerical vs. Numerical** | Scatter Plot, Line Plot | `sns.scatterplot()`, `sns.lineplot()` | Identifying correlation, slope, and temporal trends |
+| **Numerical vs. Categorical** | Bar Plot, Box Plot, KDE Overlay | `sns.barplot()`, `sns.boxplot()`, `sns.distplot()` | Comparing category means, distributions, and outliers |
+| **Categorical vs. Categorical** | HeatMap, ClusterMap | `sns.heatmap()`, `sns.clustermap()` | Visualizing joint frequencies via `pd.crosstab()` and hierarchical clusters |
+| **Multivariate (All Pairs)** | Pairplot | `sns.pairplot()` | Exhaustive feature-pair exploration and class separability |
+
+> **Key Takeaway:** Multivariate analysis maps additional dimensions onto 2D plots using `hue` for color categories, `size` for magnitude, and `style` for marker shapes, while `sns.pairplot()` provides an instant matrix of all feature-pair relationships.
+
+---
+---
+
+## 13. Automated EDA: Pandas Profiling (Day 22)
+
+**Pandas Profiling** (now known as `ydata-profiling`) is an open-source library that automates exploratory data analysis, generating a comprehensive interactive HTML report with a single execution.
+
+### **Core Components of a Profiling Report**
+
+1. **Overview:** Dataset statistics (number of variables, observations, missing cells %, duplicate rows %, memory size).
+2. **Variable Analysis:** Detailed column summaries including data type, unique values, missing values, distinct values, and zero counts.
+3. **Interactions:** Bivariate scatter plots displaying pairwise variable interactions.
+4. **Correlations:** Highlighting collinearity via Pearson ($r$), Spearman ($
+ho$), Kendall ($	au$), and Phik ($\phi_K$) heatmaps.
+5. **Missing Values:** Missing data patterns visualized through matrix representations, bar counts, and dendrograms.
+6. **Warnings:** Alerts flagging high cardinality, skewness, zero inflation, and collinearity.
+
+---
+
+### **Implementation**
+
+```python
+import pandas as pd
+from ydata_profiling import ProfileReport
+
+df = pd.read_csv('train.csv')
+
+# Generate automated report
+profile = ProfileReport(df, title="Dataset Profiling Report", explorative=True)
+
+# Export report to standalone HTML file
+profile.to_file("eda_report.html")
+```
+
+> **Key Takeaway:** While automated profiling accelerates baseline exploratory data analysis, manual EDA remains mandatory for validating domain-specific logic, feature interactions, and task-oriented anomalies.
+
+---
+
+## 14. Feature Scaling: Standardization & Normalization (Days 24–25)
+
+**Feature Scaling** is a data preprocessing technique used to transform numerical features into a standardized scale or bounded range.
+
+```mermaid
+flowchart TD
+    FS["Feature Scaling"]
+    FS --> Stand["Standardization (Z-score Scaling)"]
+    FS --> Norm["Normalization (Min-Max Scaling)"]
+    FS --> Rob["Robust Scaling (Outlier-Resistant)"]
+
+    Stand --> SFormula["x' = (x - mean) / std"]
+    Norm --> NFormula["x' = (x - min) / (max - min)"]
+    Rob --> RFormula["x' = (x - median) / IQR"]
+```
+
+### **Why Feature Scaling is Critical**
+
+* **Distance-Based Algorithms:** Algorithms dependent on Euclidean or Manhattan distances ($KNN$, $K$-Means, $SVM$, $PCA$) are heavily distorted if one feature has a vastly larger scale than others.
+* **Gradient Descent Algorithms:** Gradient descent converges significantly faster when cost function contours are spherical rather than elongated ellipsoids (Linear Regression, Logistic Regression, Neural Networks).
+* **Scale-Invariant Algorithms:** Tree-based models (Decision Trees, Random Forests, Gradient Boosted Trees) split single features independently and are unaffected by feature scaling.
+
+---
+
+### **Standardization vs. Normalization**
+
+| Attribute | Standardization (`StandardScaler`) | Normalization (`MinMaxScaler`) |
+| :--- | :--- | :--- |
+| **Formula** | $x' = \frac{x - \mu}{\sigma}$ | $x' = \frac{x - x_{min}}{x_{max} - x_{min}}$ |
+| **Output Range** | Unbounded (centered at mean $\mu = 0$, $\sigma = 1$) | Bounded strictly between $[0, 1]$ (or custom range) |
+| **Outlier Sensitivity** | Outliers remain visible as large $z$-scores | Outliers compress genuine data into narrow intervals |
+| **Best Used When** | Feature distribution is roughly normal or algorithms assume normality | Feature distribution is non-Gaussian, image pixels ($0-255$), or neural network inputs |
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Fit scaler exclusively on training data to prevent data leakage
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Min-Max Scaling
+min_max = MinMaxScaler(feature_range=(0, 1))
+X_train_norm = min_max.fit_transform(X_train)
+X_test_norm = min_max.transform(X_test)
+```
+
+> **Key Takeaway:** Always fit scalers strictly on training data (`fit_transform`) and only apply `transform` on testing data to eliminate data leakage.
+
+---
+
+## 15. Categorical Encoding: Ordinal & One-Hot Encoding (Days 26–27)
+
+**Categorical Encoding** converts qualitative text or categorical variables into numerical representations acceptable by mathematical algorithms.
+
+```mermaid
+flowchart TD
+    CE["Categorical Data"]
+    CE --> Ord["Ordinal Data (Inherent Ranking)"]
+    CE --> Nom["Nominal Data (No Order)"]
+
+    Ord --> OE["OrdinalEncoder"]
+    Nom --> OHE["OneHotEncoder (Dummy Variables)"]
+```
+
+---
+
+### **1. Ordinal Encoding**
+
+Used when categories possess an intrinsic rank, order, or scale (e.g., Education: High School < Graduate < Postgraduate; Feedback: Poor < Average < Good).
+
+```python
+from sklearn.preprocessing import OrdinalEncoder
+
+# Specify exact hierarchical category ordering
+oe = OrdinalEncoder(categories=[['Poor', 'Average', 'Good', 'Excellent']])
+X_train['Review_Encoded'] = oe.fit_transform(X_train[['Review']])
+```
+
+* **Note:** `LabelEncoder` is strictly reserved for the 1D target label ($y$), not the multidimensional feature matrix ($X$).
+
+---
+
+### **2. One-Hot Encoding (OHE)**
+
+Used for nominal features lacking inherent order (e.g., Country, Gender, Department). Creates separate binary columns ($0$ or $1$) for each unique category.
+
+* **Dummy Variable Trap:** Multicollinearity introduced when dummy variables can be perfectly predicted from others. Eliminated by dropping one reference category (`drop='first'`).
+* **Handling Unseen Test Categories:** Set `handle_unknown='ignore'` to prevent runtime exceptions during production inference.
+
+```python
+from sklearn.preprocessing import OneHotEncoder
+
+# One-hot encode nominal columns
+ohe = OneHotEncoder(drop='first', sparse_output=False, handle_unknown='ignore')
+encoded_cols = ohe.fit_transform(X_train[['Gender', 'Embarked']])
+```
+
+---
+
+### **Encoding Strategy Comparison**
+
+| Technique | Category Type | Dimensionality Impact | Suitable Scenarios |
+| :--- | :--- | :--- | :--- |
+| **Ordinal Encoding** | Ordinal (Ranked) | Zero dimensional expansion ($1 	o 1$ column) | Features with obvious natural hierarchy |
+| **One-Hot Encoding** | Nominal (Unranked) | Expands dimensionality ($k$ categories $	o k-1$ columns) | Low-to-moderate cardinality nominal variables |
+
+> **Key Takeaway:** Use `OneHotEncoder` with `drop='first'` for linear models to avoid multicollinearity, and `handle_unknown='ignore'` when deploying inference pipelines to handle unseen categories gracefully.
+
+---
+
+## 16. Feature Transformation: ColumnTransformer & Scikit-Learn Pipelines (Days 28–29)
+
+**ColumnTransformer** applies heterogeneous transformations to distinct subsets of dataset columns, while **Pipeline** bundles preprocessing steps and estimators into a single reproducible object.
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        Machine Learning Pipeline                       │
+│  Raw Data  ──>  Imputation  ──>  Encoding/Scaling  ──>  Model (Estimator) │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### **Why Use Pipelines?**
+
+1. **Prevents Data Leakage:** Ensures parameter estimations (means, encodings) happen solely within cross-validation train folds.
+2. **Code Encapsulation:** Transforms complex multi-step workflows into a single `fit()` and `predict()` call.
+3. **Hyperparameter Tuning:** Enables simultaneous grid searching over both preprocessing parameters and model hyperparameters.
+
+---
+
+### **Implementation**
+
+```python
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+# Define numerical and categorical transformers
+num_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='median')),
+    ('scaler', StandardScaler())
+])
+
+cat_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='most_frequent')),
+    ('encoder', OneHotEncoder(drop='first', handle_unknown='ignore'))
+])
+
+# Combine into ColumnTransformer
+preprocessor = ColumnTransformer([
+    ('num', num_pipeline, ['Age', 'Fare']),
+    ('cat', cat_pipeline, ['Sex', 'Embarked'])
+], remainder='passthrough')
+
+# Build final execution pipeline with model estimator
+model_pipeline = Pipeline([
+    ('preprocessor', preprocessor),
+    ('classifier', LogisticRegression())
+])
+
+# Train and predict
+model_pipeline.fit(X_train, y_train)
+y_pred = model_pipeline.predict(X_test)
+```
+
+> **Key Takeaway:** `ColumnTransformer` handles multi-column preprocessing heterogeneity, and nesting it inside a `Pipeline` guarantees zero data leakage during cross-validation and deployment.
+
+---
+
+## 17. Mathematical Transforms: Function & Power Transformers (Days 30–31)
+
+**Mathematical Transformations** reshape skewed numerical feature distributions into normal (Gaussian) bell curves to satisfy linear model assumptions and stabilize variance.
+
+### **1. FunctionTransformer**
+
+Applies arbitrary mathematical functions to features.
+
+* **Log Transform (`np.log1p`):** Shrinks extreme right-skewed positive tails (financial income, house prices).
+* **Reciprocal Transform (`1/x`):** Inverts scale, useful for ratios and rates.
+* **Square Root Transform (`np.sqrt`):** Moderately reduces right skewness.
+
+```python
+import numpy as np
+from sklearn.preprocessing import FunctionTransformer
+
+# Log transformation: log(1 + x) to handle zero values safely
+log_transformer = FunctionTransformer(func=np.log1p)
+X_train_log = log_transformer.fit_transform(X_train[['Fare']])
+```
+
+---
+
+### **2. PowerTransformer (Box-Cox & Yeo-Johnson)**
+
+Parametric transformations that find an optimal parameter $\lambda$ maximizing normality.
+
+| Method | Value Constraints | Optimal Use Case |
+| :--- | :--- | :--- |
+| **Box-Cox** | Requires strictly positive values ($x > 0$) | Strictly positive continuous physical or financial features |
+| **Yeo-Johnson** | Supports positive, zero, and negative values ($x \in \mathbb{R}$) | Generalized data containing zero or negative readings |
+
+```python
+from sklearn.preprocessing import PowerTransformer
+
+# Box-Cox transformation (strictly positive data)
+pt_box = PowerTransformer(method='box-cox')
+X_train_box = pt_box.fit_transform(X_train[['Strictly_Positive_Feature']])
+
+# Yeo-Johnson transformation (supports zero and negatives)
+pt_yeo = PowerTransformer(method='yeo-johnson')
+X_train_yeo = pt_yeo.fit_transform(X_train[['Mixed_Sign_Feature']])
+```
+
+* **Normality Verification:** Verified visually via Quantile-Quantile (Q-Q) plots (`scipy.stats.probplot`), where points closely tracking the $45^\circ$ reference line indicate Gaussian distribution.
+
+> **Key Takeaway:** When numerical features violate linear normality assumptions, apply `Yeo-Johnson` for generalized data with zeroes/negatives, or `Box-Cox` for strictly positive values.
+
+---
+
+## 18. Feature Engineering: Discretization, Mixed Variables & Date-Time (Days 32–34)
+
+### **1. Discretization (Binning) & Binarization**
+
+**Discretization** partitions continuous numerical features into discrete intervals or bins to eliminate non-linear noise and prevent overfitting.
+
+* **Equal Width Binning:** Divides the variable range into intervals of equal width: $Width = \frac{x_{max} - x_{min}}{k}$. Sensitive to outliers.
+* **Equal Frequency Binning:** Divides data such that every bin contains the exact same number of samples (percentiles/quantiles). Outlier-resistant.
+* **K-Means Binning:** Partitions data clusters using 1D $K$-Means clustering.
+
+```python
+from sklearn.preprocessing import KBinsDiscretizer, Binarizer
+
+# Quantile-based equal frequency binning
+kbd = KBinsDiscretizer(n_bins=5, encode='ordinal', strategy='quantile')
+X_train['Age_Binned'] = kbd.fit_transform(X_train[['Age']])
+
+# Binarization: threshold continuous variable into 0 or 1
+binarizer = Binarizer(threshold=30.0)
+X_train['Age_Above_30'] = binarizer.fit_transform(X_train[['Age']])
+```
+
+---
+
+### **2. Handling Mixed Variables**
+
+Mixed variables contain numbers and characters simultaneously in the same column (e.g., Ticket numbers `'A/5 21171'`, Cabin `'C85'`, Vehicle plates).
+
+* **Extraction Strategy:** Separate into two standalone columns: one numerical and one categorical.
+
+```python
+# Extract numerical and categorical parts using regex
+df['Cabin_Letter'] = df['Cabin'].str.extract('([A-Za-z]+)')
+df['Cabin_Number'] = df['Cabin'].str.extract('(\d+)')
+```
+
+---
+
+### **3. Handling Date and Time**
+
+Dates must be broken down into cyclical, categorical, and elapsed features:
+
+```python
+df['Date'] = pd.to_datetime(df['Date'])
+
+# Extracted temporal features
+df['Year'] = df['Date'].dt.year
+df['Month'] = df['Date'].dt.month
+df['Day'] = df['Date'].dt.day
+df['DayOfWeek'] = df['Date'].dt.dayofweek
+df['Is_Weekend'] = df['Date'].dt.dayofweek.isin([5, 6]).astype(int)
+
+# Elapsed duration
+df['Days_Elapsed'] = (pd.to_datetime('today') - df['Date']).dt.days
+```
+
+> **Key Takeaway:** Raw timestamps and mixed strings cannot be consumed directly by ML models; decompose dates into calendar attributes and split mixed variables into separate clean components.
+
+---
+
+## 19. Handling Missing Data: Univariate & Multivariate Imputation (Days 35–40)
+
+**Missing Data Imputation** replaces null or unrecorded values with substituted statistical estimates.
+
+```mermaid
+flowchart TD
+    MD["Missing Data Techniques"]
+    MD --> CCA["Complete Case Analysis (Drop Rows)"]
+    MD --> Univar["Univariate Imputation"]
+    MD --> Multivar["Multivariate Imputation"]
+
+    Univar --> MeanMed["Mean / Median / Mode Imputation"]
+    Univar --> Arb["Arbitrary / Random Imputation"]
+    Univar --> Flag["Missing Indicator Flag"]
+
+    Multivar --> KNN["KNNImputer (Distance-Based)"]
+    Multivar --> MICE["IterativeImputer (Chained Equations)"]
+```
+
+### **Mechanisms of Missing Data**
+
+1. **MCAR (Missing Completely At Random):** Probability of missingness is completely independent of observed or unobserved data.
+2. **MAR (Missing At Random):** Probability of missingness depends on observed features, but not on the missing value itself.
+3. **MNAR (Missing Not At Random):** Probability of missingness depends directly on the unobserved missing value (e.g., high-income respondents refusing to state income).
+
+---
+
+### **Imputation Methods Comparison**
+
+| Strategy | Applicable Types | Advantages | Disadvantages |
+| :--- | :--- | :--- | :--- |
+| **Complete Case Analysis (CCA)** | All types | Simple; preserves distribution shape | Severe data loss; biased if data is not MCAR |
+| **Mean / Median Imputation** | Numerical | Fast; easy implementation | Distorts variance; alters covariance with other columns |
+| **Mode / 'Missing' Category** | Categorical | Maintains categorical structure | May over-inflate frequent category count |
+| **Missing Indicator** | Numerical / Categorical | Captures predictive importance of missingness | Doubles feature dimensionality |
+| **KNN Imputer** | Numerical | Considers cross-feature relationships | Computationally expensive on large datasets ($O(n^2)$) |
+| **Iterative Imputer (MICE)** | Numerical | Highly accurate multi-feature modeling | High computational complexity; iterative convergence |
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.impute import SimpleImputer, MissingIndicator, KNNImputer
+from sklearn.experimental import enable_iterative_imputer
+from sklearn.impute import IterativeImputer
+
+# 1. Univariate Median Imputation with Missing Indicator flag
+num_imputer = SimpleImputer(strategy='median', add_indicator=True)
+X_train_imp = num_imputer.fit_transform(X_train[['Age']])
+
+# 2. Categorical Imputation: Most Frequent or Constant
+cat_imputer = SimpleImputer(strategy='constant', fill_value='Missing')
+X_train_cat = cat_imputer.fit_transform(X_train[['Cabin']])
+
+# 3. Multivariate KNN Imputation
+knn_imp = KNNImputer(n_neighbors=5, weights='distance')
+X_train_knn = knn_imp.fit_transform(X_train[['Age', 'Fare', 'Pclass']])
+
+# 4. Multivariate Iterative Imputer (MICE)
+iter_imp = IterativeImputer(max_iter=10, random_state=42)
+X_train_mice = iter_imp.fit_transform(X_train[['Age', 'Fare', 'Pclass']])
+```
+
+> **Key Takeaway:** Use Median imputation with an added `MissingIndicator` for fast baseline modeling, and upgrade to `IterativeImputer` (MICE) when feature interdependencies must be preserved.
+
+---
+
+## 20. Outlier Detection and Removal Techniques (Days 42–44)
+
+An **Outlier** is a data point that deviates drastically from the overall pattern of the remaining observations.
+
+```mermaid
+flowchart TD
+    Out["Outlier Detection"]
+    Out --> Z["Z-Score Method (Normal Data)"]
+    Out --> IQR["IQR Method (Skewed Data)"]
+    Out --> Perc["Percentile Capping (Winsorization)"]
+
+    Z --> ZCut["Cutoff: |Z| > 3"]
+    IQR --> IQRCut["Cutoff: [Q1 - 1.5*IQR, Q3 + 1.5*IQR]"]
+    Perc --> PCut["Cutoff: [1st percentile, 99th percentile]"]
+```
+
+---
+
+### **1. Z-Score Method (For Normally Distributed Features)**
+
+Measures how many standard deviations an observation lies away from the mean:
+
+$$Z = \frac{x - \mu}{\sigma}$$
+
+* Outliers defined as samples where $|Z| > 3$ (or $|Z| > 2.5$).
+
+```python
+# Compute Z-score and filter outliers
+upper_limit = df['col'].mean() + 3 * df['col'].std()
+lower_limit = df['col'].mean() - 3 * df['col'].std()
+trimmed_df = df[(df['col'] >= lower_limit) & (df['col'] <= upper_limit)]
+```
+
+---
+
+### **2. IQR Method (For Skewed Features)**
+
+* Interquartile Range: $IQR = Q3 - Q1$
+* Lower Boundary: $Q1 - 1.5 	imes IQR$
+* Upper Boundary: $Q3 + 1.5 	imes IQR$
+
+```python
+Q1 = df['col'].quantile(0.25)
+Q3 = df['col'].quantile(0.75)
+IQR = Q3 - Q1
+
+lower_boundary = Q1 - 1.5 * IQR
+upper_boundary = Q3 + 1.5 * IQR
+
+# Trimming
+trimmed_df = df[(df['col'] >= lower_boundary) & (df['col'] <= upper_boundary)]
+
+# Capping (Winsorization)
+df['col'] = np.where(df['col'] > upper_boundary, upper_boundary,
+             np.where(df['col'] < lower_boundary, lower_boundary, df['col']))
+```
+
+---
+
+### **3. Percentile Capping (Winsorization)**
+
+Replaces extreme tail values outside fixed percentiles (e.g., $1\%$ and $99\%$) with boundary percentile values, avoiding data row deletion.
+
+```python
+lower_bound = df['col'].quantile(0.01)
+upper_bound = df['col'].quantile(0.99)
+
+df['col'] = np.clip(df['col'], lower_bound, upper_bound)
+```
+
+> **Key Takeaway:** Apply the Z-score rule only when features are Gaussian; otherwise, use the IQR or Percentile Capping method to prevent trimming valid tail data.
+
+---
+
+## 21. Feature Construction and Feature Splitting (Day 45)
+
+**Feature Construction** creates new domain-relevant predictors from existing attributes, while **Feature Splitting** breaks compound strings into individual informative indicators.
+
+### **Examples (Titanic Dataset)**
+
+1. **Feature Construction:**
+   * Combining family columns:
+     $$Family\_Size = SibSp + Parch + 1$$
+   * Classifying traveler category:
+     * $Family\_Size = 1 \implies Alone$
+     * $1 < Family\_Size \le 4 \implies Small\_Family$
+     * $Family\_Size > 4 \implies Large\_Family$
+   * Calculating individual ticket fare:
+     $$Individual\_Fare = \frac{Fare}{Family\_Size}$$
+
+2. **Feature Splitting:**
+   * Extracting social status titles from passenger name:
+     ```python
+     # Extract title from 'Name' column
+     df['Title'] = df['Name'].str.split(', ', expand=True)[1].str.split('.', expand=True)[0]
+     ```
+
+> **Key Takeaway:** Feature construction leverages domain knowledge to produce synthetic indicators that frequently outperform raw raw inputs in linear and tree models.
+
+---
+
+## 22. Dimensionality Reduction: Principal Component Analysis (PCA) (Day 47)
+
+**Principal Component Analysis (PCA)** is an unsupervised linear dimensionality reduction technique that transforms a large set of correlated features into a smaller set of orthogonal, uncorrelated variables called **Principal Components**, while retaining maximal variance.
+
+```mermaid
+flowchart LR
+    HighDim["High-Dimensional Space (p features)"] --> CovMat["Covariance Matrix Calculation"]
+    CovMat --> Eig["Eigen-Decomposition"]
+    Eig --> Proj["Project onto Top k Eigenvectors"]
+    Proj --> LowDim["Reduced Space (k components)"]
+```
+
+### **Mathematical Steps of PCA**
+
+1. **Mean Centering & Standardization:** Features must be scaled to zero mean and unit variance.
+2. **Covariance Matrix ($\Sigma$):** Measures pairwise variance and covariances:
+   $$\Sigma = \frac{1}{n} X^T X$$
+3. **Eigen-Decomposition:** Compute eigenvalues ($\lambda$) and eigenvectors ($v$):
+   $$\Sigma v = \lambda v$$
+   * **Eigenvectors:** Define the directions (axes) of maximum variance (principal axes).
+   * **Eigenvalues:** Quantify the magnitude of variance captured along each principal component.
+4. **Sort and Select Top $k$ Components:** Rank eigenvectors by descending eigenvalues and project data:
+   $$X_{projected} = X \cdot W_k$$
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+# Scaling is strictly mandatory prior to PCA
+X_scaled = StandardScaler().fit_transform(X)
+
+# Fit PCA retaining 90% of total variance
+pca = PCA(n_components=0.90)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Original Features:", X_scaled.shape[1])
+print("Reduced Components:", X_pca.shape[1])
+print("Explained Variance Ratio per Component:", pca.explained_variance_ratio_)
+```
+
+> **Key Takeaway:** PCA eliminates multicollinearity and mitigates the curse of dimensionality, but transforms input features into linear combinations that sacrifice direct feature interpretability.
+
+---
+
+## 23. Linear Regression & Ordinary Least Squares (OLS) (Day 48)
+
+**Simple Linear Regression** models the linear relationship between a continuous scalar dependent variable $y$ and an independent predictor $x$:
+
+$$y = eta_0 + eta_1 x + \epsilon$$
+
+Where $eta_1$ is the slope (weight), $eta_0$ is the intercept (bias), and $\epsilon$ is the residual error.
+
+### **Ordinary Least Squares (OLS) Closed-Form Solution**
+
+OLS minimizes the Sum of Squared Residuals ($SSR$):
+
+$$SSR = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 = \sum_{i=1}^{n} (y_i - (eta_0 + eta_1 x_i))^2$$
+
+Setting partial derivatives with respect to $eta_0$ and $eta_1$ to zero yields:
+
+$$eta_1 = \frac{\sum_{i=1}^n (x_i - ar{x})(y_i - ar{y})}{\sum_{i=1}^n (x_i - ar{x})^2} = \frac{Cov(x, y)}{Var(x)}$$
+
+$$eta_0 = ar{y} - eta_1 ar{x}$$
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.linear_model import LinearRegression
+
+lr = LinearRegression()
+lr.fit(X_train, y_train)
+
+# Extracted parameters
+slope = lr.coef_
+intercept = lr.intercept_
+y_pred = lr.predict(X_test)
+```
+
+> **Key Takeaway:** OLS derives optimal regression parameters analytically without iterations, but matrix inversion scales cubically with feature count ($O(p^3)$).
+
+---
+
+## 24. Regression Evaluation Metrics (Day 49)
+
+```mermaid
+flowchart TD
+    Metrics["Regression Metrics"]
+    Metrics --> MAE["MAE (Linear Error Scale)"]
+    Metrics --> MSE["MSE (Penalizes Large Errors)"]
+    Metrics --> RMSE["RMSE (Interpretable Units)"]
+    Metrics --> R2["R² Score (Goodness of Fit)"]
+    Metrics --> AdjR2["Adjusted R² (Feature Penalty)"]
+```
+
+### **Mathematical Definitions & Comparisons**
+
+| Metric | Mathematical Formula | Key Characteristics |
+| :--- | :--- | :--- |
+| **Mean Absolute Error (MAE)** | $\frac{1}{n}\sum \|y_i - \hat{y}_i\|$ | Robust to extreme outliers; same units as target $y$. |
+| **Mean Squared Error (MSE)** | $\frac{1}{n}\sum (y_i - \hat{y}_i)^2$ | Heavily penalizes large outlier errors due to squaring; units are squared ($y^2$). |
+| **Root Mean Squared Error (RMSE)** | $\sqrt{\frac{1}{n}\sum (y_i - \hat{y}_i)^2}$ | Penalizes large errors while restoring metric to target units ($y$). |
+| **Coefficient of Determination ($R^2$)** | $1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - ar{y})^2} = 1 - \frac{SS_{res}}{SS_{tot}}$ | Proportion of variance explained by the model compared to baseline mean line. Range: $(-\infty, 1]$. |
+| **Adjusted $R^2$** | $1 - \left[\frac{(1 - R^2)(n - 1)}{n - p - 1}
+ight]$ | Penalizes addition of non-informative features; increases only if new feature improves model beyond chance. |
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import numpy as np
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+
+# Adjusted R²
+n = X_test.shape[0]
+p = X_test.shape[1]
+adj_r2 = 1 - ((1 - r2) * (n - 1) / (n - p - 1))
+```
+
+> **Key Takeaway:** Use RMSE when large errors are unacceptable, and always monitor Adjusted $R^2$ instead of raw $R^2$ when evaluating models with multiple input features.
+
+---
+
+## 25. Multiple Linear Regression & Optimization via Gradient Descent (Days 50–52)
+
+**Multiple Linear Regression** generalizes linear modeling to $p$ input features:
+
+$$\hat{y} = eta_0 + eta_1 x_1 + eta_2 x_2 + \dots + eta_p x_p$$
+
+Matrix formulation:
+
+$$Y = Xeta + \epsilon \implies \hat{eta} = (X^T X)^{-1} X^T Y$$
+
+---
+
+### **Gradient Descent Optimization**
+
+When feature dimension $p$ is large ($p > 10,000$), matrix inversion $(X^T X)^{-1}$ becomes intractable. **Gradient Descent** updates parameter weights iteratively by stepping against the gradient of the Cost Function ($J(eta)$):
+
+$$J(eta) = \frac{1}{2n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
+
+Parameter Update Rule:
+
+$$eta_j := eta_j - lpha \frac{\partial J(eta)}{\partial eta_j}$$
+
+Where $lpha$ is the **Learning Rate**.
+
+---
+
+### **Gradient Descent Variants Comparison**
+
+| Variant | Data per Update Step | Computational Speed | Convergence Path | Memory Demand |
+| :--- | :--- | :--- | :--- | :--- |
+| **Batch GD** | Entire dataset ($n$ samples) | Slow on large datasets | Smooth, direct convergence | High ($O(n)$) |
+| **Stochastic GD (SGD)** | Exactly $1$ random sample | Fast updates | Oscillatory / Noisy convergence | Minimal ($O(1)$) |
+| **Mini-Batch GD** | Mini-batch ($32-256$ samples) | Optimal GPU vectorization | Stable and fast convergence | Moderate |
+
+```python
+from sklearn.linear_model import SGDRegressor
+
+# SGD Regressor with learning rate schedule
+sgd = SGDRegressor(max_iter=1000, tol=1e-3, learning_rate='optimal', eta0=0.01)
+sgd.fit(X_train_scaled, y_train)
+```
+
+> **Key Takeaway:** Mini-Batch Gradient Descent combines the computational efficiency of vectorization with stochastic noise that helps escape saddle points in non-convex optimization.
+
+---
+
+## 26. Polynomial Regression (Day 53)
+
+**Polynomial Regression** models non-linear curvilinear relationships by constructing higher-order polynomial powers and cross-product interaction terms of existing features.
+
+$$y = eta_0 + eta_1 x + eta_2 x^2 + eta_3 x^3 + \dots + eta_d x^d + \epsilon$$
+
+```mermaid
+flowchart LR
+    Features["Input Features (x1, x2)"] --> Poly["PolynomialFeatures(degree=d)"]
+    Poly --> Expanded["Expanded Space (x1, x2, x1², x2², x1x2)"]
+    Expanded --> LinModel["LinearRegression().fit()"]
+```
+
+### **Bias-Variance Tradeoff in Polynomials**
+
+* **Degree $d = 1$:** High Bias, Low Variance (Underfitting). Model cannot capture the underlying curvature.
+* **Optimal Degree:** Balances training accuracy with test generalization.
+* **High Degree ($d \ge 5$):** Low Bias, High Variance (Overfitting). Fits training noise and oscillates wildly at dataset boundaries.
+
+```python
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+
+# Pipeline for Polynomial Regression
+poly_model = Pipeline([
+    ('poly', PolynomialFeatures(degree=2, include_bias=False)),
+    ('linear', LinearRegression())
+])
+
+poly_model.fit(X_train, y_train)
+```
+
+> **Key Takeaway:** Polynomial regression fits non-linear patterns using linear regression by projecting features into higher polynomial spaces, but degrees must be regularized to prevent overfitting.
+
+---
+
+## 27. Regularized Linear Models: Ridge, Lasso, and ElasticNet (Days 55–57)
+
+**Regularization** prevents model overfitting by adding a penalty term to the OLS loss function that constrains the magnitude of learned coefficients $eta$.
+
+```mermaid
+flowchart TD
+    Reg["Regularization Techniques"]
+    Reg --> Ridge["Ridge Regression (L2 Regularization)"]
+    Reg --> Lasso["Lasso Regression (L1 Regularization)"]
+    Reg --> ENet["ElasticNet (Combined L1 + L2)"]
+
+    Ridge --> RPenalty["Penalty: λ * sum(β²)"]
+    Lasso --> LPenalty["Penalty: λ * sum(|β|)"]
+    ENet --> EPenalty["Penalty: r*L1 + (1-r)*L2"]
+```
+
+---
+
+### **Ridge vs. Lasso vs. ElasticNet**
+
+| Feature | Ridge Regression ($L_2$) | Lasso Regression ($L_1$) | ElasticNet |
+| :--- | :--- | :--- | :--- |
+| **Loss Function** | $SSR + \lambda \sum_{j=1}^p eta_j^2$ | $SSR + \lambda \sum_{j=1}^p \|eta_j\|$ | $SSR + \lambda \left[ r \sum \|eta_j\| + \frac{1-r}{2} \sum eta_j^2 
+ight]$ |
+| **Shrinkage Behavior** | Shrinks coefficients asymptotically toward zero | Shrinks coefficients exactly to zero | Shrinks and zeroes coefficients concurrently |
+| **Feature Selection** | No feature elimination (retains all features) | Automatic feature selection (sparse models) | Selects groups of correlated features |
+| **Multicollinearity** | Robust (distributes weights evenly) | Arbitrarily selects one feature from correlated group | Handles multicollinear groups gracefully |
+| **Solution** | Closed-form analytical solution exists | Requires iterative numerical optimization | Requires iterative coordinate descent |
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.linear_model import Ridge, Lasso, ElasticNet, RidgeCV
+
+# Ridge Regression with cross-validated alpha selection
+ridge = RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0])
+ridge.fit(X_train_scaled, y_train)
+
+# Lasso Regression (promotes sparsity)
+lasso = Lasso(alpha=0.1)
+lasso.fit(X_train_scaled, y_train)
+
+# ElasticNet Regression
+elastic = ElasticNet(alpha=0.1, l1_ratio=0.5)
+elastic.fit(X_train_scaled, y_train)
+```
+
+> **Key Takeaway:** Use Ridge when most features are useful and collinear; use Lasso when many features are redundant and sparsity is desired; use ElasticNet when features are correlated in groups.
+
+---
+
+## 28. Logistic Regression: Binary & Multiclass Classification (Days 58, 60)
+
+**Logistic Regression** is a classification algorithm that models the probability that a given instance belongs to a discrete category.
+
+```mermaid
+flowchart LR
+    Linear["z = β₀ + β₁x₁ + ... + βₚxₚ"] --> Sigmoid["Sigmoid Function σ(z) = 1 / (1 + e⁻ᶻ)"]
+    Sigmoid --> Prob["Probability P(y=1|x)"]
+    Prob --> Threshold["Threshold Decision (Default 0.5)"]
+```
+
+### **Mathematical Formulation**
+
+1. **Odds Ratio:** Ratio of probability of success to failure:
+   $$Odds = \frac{p}{1 - p}$$
+2. **Log-Odds (Logit Function):** Maps odds from $(0, \infty)$ to $(-\infty, \infty)$:
+   $$\ln\left(\frac{p}{1 - p}
+ight) = eta_0 + eta_1 x_1 + \dots + eta_p x_p = z$$
+3. **Sigmoid Function:** Inverts logit back to bounded probability $p \in (0, 1)$:
+   $$P(y=1|X) = \sigma(z) = \frac{1}{1 + e^{-z}}$$
+
+---
+
+### **Loss Function: Binary Cross-Entropy (Log-Loss)**
+
+MSE on sigmoid outputs results in a non-convex surface with local minima. Logistic regression uses convex **Binary Cross-Entropy Loss**:
+
+$$J(eta) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) 
+ight]$$
+
+---
+
+### **Multiclass Classification Strategies**
+
+1. **One-vs-Rest (OvR):** Trains $K$ distinct binary classifiers for $K$ classes, predicting the class with the highest confidence.
+2. **Multinomial Logistic Regression (Softmax):** Generalizes sigmoid to multiclass probability distribution:
+   $$P(y = k | X) = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}$$
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+# Binary / Multiclass Logistic Regression
+log_reg = LogisticRegression(multi_class='multinomial', solver='lbfgs', max_iter=200)
+log_reg.fit(X_train_scaled, y_train)
+```
+
+> **Key Takeaway:** Logistic regression models linear log-odds, maps probabilities via the Sigmoid/Softmax function, and trains via convex Log-Loss optimization.
+
+---
+
+## 29. Classification Evaluation Metrics (Day 59)
+
+```mermaid
+flowchart TD
+    CM["Confusion Matrix"]
+    CM --> Acc["Accuracy = (TP + TN) / Total"]
+    CM --> Prec["Precision = TP / (TP + FP)"]
+    CM --> Rec["Recall = TP / (TP + FN)"]
+    CM --> F1["F1-Score = 2*(Prec*Rec) / (Prec + Rec)"]
+    CM --> ROC["ROC-AUC Curve"]
+```
+
+### **Confusion Matrix Terminology**
+
+* **True Positive (TP):** Positive instance correctly predicted as positive.
+* **True Negative (TN):** Negative instance correctly predicted as negative.
+* **False Positive (FP - Type I Error):** Negative instance incorrectly predicted as positive.
+* **False Negative (FN - Type II Error):** Positive instance incorrectly predicted as negative.
+
+---
+
+### **Metrics Overview**
+
+| Metric | Formula | Primary Optimization Goal | Real-World Scenario |
+| :--- | :--- | :--- | :--- |
+| **Accuracy** | $\frac{TP + TN}{TP + TN + FP + FN}$ | Overall correct prediction rate | Balanced classes only (fails on imbalanced data) |
+| **Precision** | $\frac{TP}{TP + FP}$ | Minimizing False Positives | Spam filter (don't mark important mail as spam) |
+| **Recall (Sensitivity)** | $\frac{TP}{TP + FN}$ | Minimizing False Negatives | Cancer detection (never miss a malignant patient) |
+| **$F_1$-Score** | $2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}$ | Harmonic balance between Precision & Recall | Imbalanced datasets |
+| **ROC-AUC** | Area under curve of True Positive Rate vs False Positive Rate | Evaluates ranking capability across all thresholds | Model comparison invariant to threshold choice |
+
+```python
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score, roc_curve
+
+# Comprehensive classification metrics
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+# ROC-AUC score
+y_prob = log_reg.predict_proba(X_test_scaled)[:, 1]
+auc = roc_auc_score(y_test, y_prob)
+```
+
+> **Key Takeaway:** Accuracy is misleading on imbalanced datasets; prioritize Precision when false alarms (FP) are costly, and Recall when missed detections (FN) are dangerous.
+
+---
+
+## 30. Ensemble Learning: Bagging, Random Forest, AdaBoost & Stacking (Days 65–68)
+
+**Ensemble Learning** combines predictions from multiple individual base learners to achieve superior predictive accuracy and robustness compared to any standalone model.
+
+```mermaid
+flowchart TD
+    EL["Ensemble Learning Paradigms"]
+    EL --> Bag["Bagging (Bootstrap Aggregation)"]
+    EL --> Boost["Boosting (Sequential Error Correction)"]
+    EL --> Stack["Stacking & Blending (Meta-Learning)"]
+
+    Bag --> RF["Random Forest (Parallel Trees)"]
+    Boost --> Ada["AdaBoost (Adaptive Sample Weights)"]
+    Boost --> Grad["Gradient Boosting / XGBoost (Residual Fitting)"]
+    Stack --> Meta["Meta-Classifier on Base Predictions"]
+```
+
+---
+
+### **Ensemble Paradigms Comparison**
+
+| Paradigm | Learner Training | Focus / Goal | Variance / Bias Reduction | Example Models |
+| :--- | :--- | :--- | :--- | :--- |
+| **Bagging** | Parallel & Independent | Aggregates bootstrapped samples | Reduces **Variance** (Prevents Overfitting) | Random Forest, BaggingClassifier |
+| **Boosting** | Sequential & Dependent | Successive trees fit preceding errors | Reduces **Bias** (Boosts Underfitting) | AdaBoost, Gradient Boosting, XGBoost |
+| **Stacking** | Heterogeneous Models | Meta-model trains on base model outputs | Optimizes both **Bias & Variance** | StackingClassifier |
+
+---
+
+### **Key Ensemble Algorithms**
+
+1. **Random Forest:**
+   * Combines bootstrap sampling (bagging) with random feature subspace sampling at every node split, decorrelating individual decision trees.
+   * Out-of-Bag (OOB) error estimates validation loss without separate cross-validation folds.
+
+2. **AdaBoost (Adaptive Boosting):**
+   * Trains weak stumps sequentially, assigning higher sample weights to previously misclassified records at each iteration.
+
+3. **Gradient Boosting & XGBoost:**
+   * Optimizes an arbitrary differentiable loss function sequentially by fitting each new decision tree directly to the pseudo-residuals (negative gradient) of the ensemble's prior predictions.
+
+---
+
+### **Implementation**
+
+```python
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier, GradientBoostingClassifier, StackingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+# 1. Random Forest
+rf = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42)
+rf.fit(X_train, y_train)
+
+# 2. AdaBoost
+ada = AdaBoostClassifier(n_estimators=50, learning_rate=1.0, random_state=42)
+ada.fit(X_train, y_train)
+
+# 3. Gradient Boosting
+gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3)
+gb.fit(X_train, y_train)
+
+# 4. Stacking Classifier
+base_learners = [
+    ('rf', RandomForestClassifier(n_estimators=50, random_state=42)),
+    ('knn', KNeighborsClassifier(n_neighbors=5))
+]
+stack = StackingClassifier(estimators=base_learners, final_estimator=LogisticRegression())
+stack.fit(X_train, y_train)
+```
+
+> **Key Takeaway:** Bagging (Random Forest) trains decorrelated trees in parallel to reduce variance, while Boosting (Gradient Boosting) trains trees sequentially on residual errors to reduce bias.
+
+---
+
+## 31. Unsupervised Learning: K-Means Clustering
+
+**K-Means Clustering** is an unsupervised partition-based algorithm that divides $n$ unlabeled data observations into $k$ distinct, non-overlapping clusters based on feature similarity.
+
+```mermaid
+flowchart LR
+    Init["Initialize k Centroids"] --> Assign["Assign Points to Nearest Centroid"]
+    Assign --> Recalc["Recalculate Cluster Centroids (Mean)"]
+    Recalc --> Check{"Centroids Changed?"}
+    Check -- Yes --> Assign
+    Check -- No (Converged) --> Final["Final Clusters Output"]
+```
+
+### **The 5-Step K-Means Process**
+
+1. **Choose $k$:** Specify the desired number of clusters.
+2. **Initialize Centroids:** Pick $k$ random data points as initial cluster centers ($K$-Means++ initializes centers proportionally to squared distance, preventing sub-optimal local minima).
+3. **Assign Clusters:** Assign every data point to its nearest centroid using Euclidean distance:
+   $$d(p, q) = \sqrt{\sum_{i=1}^m (p_i - q_i)^2}$$
+4. **Update Centroids:** Recompute the centroid of each cluster by calculating the mean of all points assigned to that cluster.
+5. **Repeat until Convergence:** Repeat steps 3 and 4 until centroid coordinates stabilize or maximum iterations are reached.
+
+---
+
+### **Determining Optimal $k$: Elbow Method & Silhouette Score**
+
+* **Within-Cluster Sum of Squares (WCSS / Inertia):** Measures compactness of clusters:
+  $$WCSS = \sum_{j=1}^k \sum_{x_i \in C_j} \|x_i - \mu_j\|^2$$
+* **Elbow Method:** Plot $WCSS$ against values of $k$. The "elbow" point where the rate of decrease abruptly bends indicates the optimal $k$.
+* **Silhouette Score:** Quantifies separation distance between clusters, ranging from $-1$ (poor) to $+1$ (dense, well-separated clusters).
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+# Scaling is mandatory for distance-based clustering
+X_scaled = StandardScaler().fit_transform(X)
+
+# Calculate WCSS across k range
+wcss = []
+for k in range(1, 11):
+    kmeans = KMeans(n_clusters=k, init='k-means++', random_state=42)
+    kmeans.fit(X_scaled)
+    wcss.append(kmeans.inertia_)
+
+# Fit optimal K-Means
+optimal_kmeans = KMeans(n_clusters=3, init='k-means++', random_state=42)
+cluster_labels = optimal_kmeans.fit_predict(X_scaled)
+print("Silhouette Score:", silhouette_score(X_scaled, cluster_labels))
+```
+
+> **Key Takeaway:** $K$-Means clustering requires feature scaling due to Euclidean distance sensitivity, and $K$-Means++ initialization should always be used to prevent sub-optimal convergence.
+
+---
