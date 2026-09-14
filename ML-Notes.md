@@ -822,9 +822,8 @@ sns.pairplot(iris, hue='species')
 > **Key Takeaway:** Multivariate analysis maps additional dimensions onto 2D plots using `hue` for color categories, `size` for magnitude, and `style` for marker shapes, while `sns.pairplot()` provides an instant matrix of all feature-pair relationships.
 
 ---
----
 
-## 13. Automated EDA: Pandas Profiling (Day 22)
+## 13. Automated EDA: Pandas Profiling
 
 **Pandas Profiling** (now known as `ydata-profiling`) is an open-source library that automates exploratory data analysis, generating a comprehensive interactive HTML report with a single execution.
 
@@ -833,8 +832,7 @@ sns.pairplot(iris, hue='species')
 1. **Overview:** Dataset statistics (number of variables, observations, missing cells %, duplicate rows %, memory size).
 2. **Variable Analysis:** Detailed column summaries including data type, unique values, missing values, distinct values, and zero counts.
 3. **Interactions:** Bivariate scatter plots displaying pairwise variable interactions.
-4. **Correlations:** Highlighting collinearity via Pearson ($r$), Spearman ($
-ho$), Kendall ($	au$), and Phik ($\phi_K$) heatmaps.
+4. **Correlations:** Highlighting collinearity via Pearson ($r$), Spearman ($\rho$), Kendall ($\tau$), and Phik ($\phi_K$) heatmaps.
 5. **Missing Values:** Missing data patterns visualized through matrix representations, bar counts, and dendrograms.
 6. **Warnings:** Alerts flagging high cardinality, skewness, zero inflation, and collinearity.
 
@@ -859,7 +857,7 @@ profile.to_file("eda_report.html")
 
 ---
 
-## 14. Feature Scaling: Standardization & Normalization (Days 24–25)
+## 14. Feature Scaling: Standardization & Normalization
 
 **Feature Scaling** is a data preprocessing technique used to transform numerical features into a standardized scale or bounded range.
 
@@ -870,9 +868,9 @@ flowchart TD
     FS --> Norm["Normalization (Min-Max Scaling)"]
     FS --> Rob["Robust Scaling (Outlier-Resistant)"]
 
-    Stand --> SFormula["x' = (x - mean) / std"]
-    Norm --> NFormula["x' = (x - min) / (max - min)"]
-    Rob --> RFormula["x' = (x - median) / IQR"]
+    Stand --> SFormula["x_scaled = (x - mean) / std"]
+    Norm --> NFormula["x_scaled = (x - min) / (max - min)"]
+    Rob --> RFormula["x_scaled = (x - median) / IQR"]
 ```
 
 ### **Why Feature Scaling is Critical**
@@ -917,7 +915,7 @@ X_test_norm = min_max.transform(X_test)
 
 ---
 
-## 15. Categorical Encoding: Ordinal & One-Hot Encoding (Days 26–27)
+## 15. Categorical Encoding: Ordinal & One-Hot Encoding
 
 **Categorical Encoding** converts qualitative text or categorical variables into numerical representations acceptable by mathematical algorithms.
 
@@ -970,21 +968,21 @@ encoded_cols = ohe.fit_transform(X_train[['Gender', 'Embarked']])
 
 | Technique | Category Type | Dimensionality Impact | Suitable Scenarios |
 | :--- | :--- | :--- | :--- |
-| **Ordinal Encoding** | Ordinal (Ranked) | Zero dimensional expansion ($1 	o 1$ column) | Features with obvious natural hierarchy |
-| **One-Hot Encoding** | Nominal (Unranked) | Expands dimensionality ($k$ categories $	o k-1$ columns) | Low-to-moderate cardinality nominal variables |
+| **Ordinal Encoding** | Ordinal (Ranked) | Zero dimensional expansion ($1 \to 1$ column) | Features with obvious natural hierarchy |
+| **One-Hot Encoding** | Nominal (Unranked) | Expands dimensionality ($k$ categories $\to k-1$ columns) | Low-to-moderate cardinality nominal variables |
 
 > **Key Takeaway:** Use `OneHotEncoder` with `drop='first'` for linear models to avoid multicollinearity, and `handle_unknown='ignore'` when deploying inference pipelines to handle unseen categories gracefully.
 
 ---
 
-## 16. Feature Transformation: ColumnTransformer & Scikit-Learn Pipelines (Days 28–29)
+## 16. Feature Transformation: ColumnTransformer & Scikit-Learn Pipelines
 
 **ColumnTransformer** applies heterogeneous transformations to distinct subsets of dataset columns, while **Pipeline** bundles preprocessing steps and estimators into a single reproducible object.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        Machine Learning Pipeline                       │
-│  Raw Data  ──>  Imputation  ──>  Encoding/Scaling  ──>  Model (Estimator) │
+│  Raw Data  -->  Imputation  -->  Encoding/Scaling  -->  Model (Estimator) │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -1038,7 +1036,7 @@ y_pred = model_pipeline.predict(X_test)
 
 ---
 
-## 17. Mathematical Transforms: Function & Power Transformers (Days 30–31)
+## 17. Mathematical Transforms: Function & Power Transformers
 
 **Mathematical Transformations** reshape skewed numerical feature distributions into normal (Gaussian) bell curves to satisfy linear model assumptions and stabilize variance.
 
@@ -1088,7 +1086,7 @@ X_train_yeo = pt_yeo.fit_transform(X_train[['Mixed_Sign_Feature']])
 
 ---
 
-## 18. Feature Engineering: Discretization, Mixed Variables & Date-Time (Days 32–34)
+## 18. Feature Engineering: Discretization, Mixed Variables & Date-Time
 
 ### **1. Discretization (Binning) & Binarization**
 
@@ -1121,7 +1119,7 @@ Mixed variables contain numbers and characters simultaneously in the same column
 ```python
 # Extract numerical and categorical parts using regex
 df['Cabin_Letter'] = df['Cabin'].str.extract('([A-Za-z]+)')
-df['Cabin_Number'] = df['Cabin'].str.extract('(\d+)')
+df['Cabin_Number'] = df['Cabin'].str.extract('(\\d+)')
 ```
 
 ---
@@ -1148,7 +1146,7 @@ df['Days_Elapsed'] = (pd.to_datetime('today') - df['Date']).dt.days
 
 ---
 
-## 19. Handling Missing Data: Univariate & Multivariate Imputation (Days 35–40)
+## 19. Handling Missing Data: Univariate & Multivariate Imputation
 
 **Missing Data Imputation** replaces null or unrecorded values with substituted statistical estimates.
 
@@ -1216,7 +1214,7 @@ X_train_mice = iter_imp.fit_transform(X_train[['Age', 'Fare', 'Pclass']])
 
 ---
 
-## 20. Outlier Detection and Removal Techniques (Days 42–44)
+## 20. Outlier Detection and Removal Techniques
 
 An **Outlier** is a data point that deviates drastically from the overall pattern of the remaining observations.
 
@@ -1228,8 +1226,8 @@ flowchart TD
     Out --> Perc["Percentile Capping (Winsorization)"]
 
     Z --> ZCut["Cutoff: |Z| > 3"]
-    IQR --> IQRCut["Cutoff: [Q1 - 1.5*IQR, Q3 + 1.5*IQR]"]
-    Perc --> PCut["Cutoff: [1st percentile, 99th percentile]"]
+    IQR --> IQRCut["Cutoff: Q1 - 1.5*IQR to Q3 + 1.5*IQR"]
+    Perc --> PCut["Cutoff: 1st to 99th Percentile"]
 ```
 
 ---
@@ -1254,8 +1252,8 @@ trimmed_df = df[(df['col'] >= lower_limit) & (df['col'] <= upper_limit)]
 ### **2. IQR Method (For Skewed Features)**
 
 * Interquartile Range: $IQR = Q3 - Q1$
-* Lower Boundary: $Q1 - 1.5 	imes IQR$
-* Upper Boundary: $Q3 + 1.5 	imes IQR$
+* Lower Boundary: $Q1 - 1.5 \times IQR$
+* Upper Boundary: $Q3 + 1.5 \times IQR$
 
 ```python
 Q1 = df['col'].quantile(0.25)
@@ -1290,7 +1288,7 @@ df['col'] = np.clip(df['col'], lower_bound, upper_bound)
 
 ---
 
-## 21. Feature Construction and Feature Splitting (Day 45)
+## 21. Feature Construction and Feature Splitting
 
 **Feature Construction** creates new domain-relevant predictors from existing attributes, while **Feature Splitting** breaks compound strings into individual informative indicators.
 
@@ -1313,11 +1311,11 @@ df['col'] = np.clip(df['col'], lower_bound, upper_bound)
      df['Title'] = df['Name'].str.split(', ', expand=True)[1].str.split('.', expand=True)[0]
      ```
 
-> **Key Takeaway:** Feature construction leverages domain knowledge to produce synthetic indicators that frequently outperform raw raw inputs in linear and tree models.
+> **Key Takeaway:** Feature construction leverages domain knowledge to produce synthetic indicators that frequently outperform raw inputs in linear and tree models.
 
 ---
 
-## 22. Dimensionality Reduction: Principal Component Analysis (PCA) (Day 47)
+## 22. Dimensionality Reduction: Principal Component Analysis (PCA)
 
 **Principal Component Analysis (PCA)** is an unsupervised linear dimensionality reduction technique that transforms a large set of correlated features into a smaller set of orthogonal, uncorrelated variables called **Principal Components**, while retaining maximal variance.
 
@@ -1365,25 +1363,25 @@ print("Explained Variance Ratio per Component:", pca.explained_variance_ratio_)
 
 ---
 
-## 23. Linear Regression & Ordinary Least Squares (OLS) (Day 48)
+## 23. Linear Regression & Ordinary Least Squares (OLS)
 
 **Simple Linear Regression** models the linear relationship between a continuous scalar dependent variable $y$ and an independent predictor $x$:
 
-$$y = eta_0 + eta_1 x + \epsilon$$
+$$y = \beta_0 + \beta_1 x + \epsilon$$
 
-Where $eta_1$ is the slope (weight), $eta_0$ is the intercept (bias), and $\epsilon$ is the residual error.
+Where $\beta_1$ is the slope (weight), $\beta_0$ is the intercept (bias), and $\epsilon$ is the residual error.
 
 ### **Ordinary Least Squares (OLS) Closed-Form Solution**
 
 OLS minimizes the Sum of Squared Residuals ($SSR$):
 
-$$SSR = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 = \sum_{i=1}^{n} (y_i - (eta_0 + eta_1 x_i))^2$$
+$$SSR = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 = \sum_{i=1}^{n} (y_i - (\beta_0 + \beta_1 x_i))^2$$
 
-Setting partial derivatives with respect to $eta_0$ and $eta_1$ to zero yields:
+Setting partial derivatives with respect to $\beta_0$ and $\beta_1$ to zero yields:
 
-$$eta_1 = \frac{\sum_{i=1}^n (x_i - ar{x})(y_i - ar{y})}{\sum_{i=1}^n (x_i - ar{x})^2} = \frac{Cov(x, y)}{Var(x)}$$
+$$\beta_1 = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2} = \frac{Cov(x, y)}{Var(x)}$$
 
-$$eta_0 = ar{y} - eta_1 ar{x}$$
+$$\beta_0 = \bar{y} - \beta_1 \bar{x}$$
 
 ---
 
@@ -1405,7 +1403,7 @@ y_pred = lr.predict(X_test)
 
 ---
 
-## 24. Regression Evaluation Metrics (Day 49)
+## 24. Regression Evaluation Metrics
 
 ```mermaid
 flowchart TD
@@ -1413,20 +1411,19 @@ flowchart TD
     Metrics --> MAE["MAE (Linear Error Scale)"]
     Metrics --> MSE["MSE (Penalizes Large Errors)"]
     Metrics --> RMSE["RMSE (Interpretable Units)"]
-    Metrics --> R2["R² Score (Goodness of Fit)"]
-    Metrics --> AdjR2["Adjusted R² (Feature Penalty)"]
+    Metrics --> R2["R2 Score (Goodness of Fit)"]
+    Metrics --> AdjR2["Adjusted R2 (Feature Penalty)"]
 ```
 
 ### **Mathematical Definitions & Comparisons**
 
 | Metric | Mathematical Formula | Key Characteristics |
 | :--- | :--- | :--- |
-| **Mean Absolute Error (MAE)** | $\frac{1}{n}\sum \|y_i - \hat{y}_i\|$ | Robust to extreme outliers; same units as target $y$. |
+| **Mean Absolute Error (MAE)** | $\frac{1}{n}\sum |y_i - \hat{y}_i|$ | Robust to extreme outliers; same units as target $y$. |
 | **Mean Squared Error (MSE)** | $\frac{1}{n}\sum (y_i - \hat{y}_i)^2$ | Heavily penalizes large outlier errors due to squaring; units are squared ($y^2$). |
 | **Root Mean Squared Error (RMSE)** | $\sqrt{\frac{1}{n}\sum (y_i - \hat{y}_i)^2}$ | Penalizes large errors while restoring metric to target units ($y$). |
-| **Coefficient of Determination ($R^2$)** | $1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - ar{y})^2} = 1 - \frac{SS_{res}}{SS_{tot}}$ | Proportion of variance explained by the model compared to baseline mean line. Range: $(-\infty, 1]$. |
-| **Adjusted $R^2$** | $1 - \left[\frac{(1 - R^2)(n - 1)}{n - p - 1}
-ight]$ | Penalizes addition of non-informative features; increases only if new feature improves model beyond chance. |
+| **Coefficient of Determination ($R^2$)** | $1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2} = 1 - \frac{SS_{res}}{SS_{tot}}$ | Proportion of variance explained by the model compared to baseline mean line. Range: $(-\infty, 1]$. |
+| **Adjusted $R^2$** | $1 - \left[\frac{(1 - R^2)(n - 1)}{n - p - 1}\right]$ | Penalizes addition of non-informative features; increases only if new feature improves model beyond chance. |
 
 ---
 
@@ -1451,29 +1448,29 @@ adj_r2 = 1 - ((1 - r2) * (n - 1) / (n - p - 1))
 
 ---
 
-## 25. Multiple Linear Regression & Optimization via Gradient Descent (Days 50–52)
+## 25. Multiple Linear Regression & Optimization via Gradient Descent
 
 **Multiple Linear Regression** generalizes linear modeling to $p$ input features:
 
-$$\hat{y} = eta_0 + eta_1 x_1 + eta_2 x_2 + \dots + eta_p x_p$$
+$$\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p$$
 
 Matrix formulation:
 
-$$Y = Xeta + \epsilon \implies \hat{eta} = (X^T X)^{-1} X^T Y$$
+$$Y = X\beta + \epsilon \implies \hat{\beta} = (X^T X)^{-1} X^T Y$$
 
 ---
 
 ### **Gradient Descent Optimization**
 
-When feature dimension $p$ is large ($p > 10,000$), matrix inversion $(X^T X)^{-1}$ becomes intractable. **Gradient Descent** updates parameter weights iteratively by stepping against the gradient of the Cost Function ($J(eta)$):
+When feature dimension $p$ is large ($p > 10,000$), matrix inversion $(X^T X)^{-1}$ becomes intractable. **Gradient Descent** updates parameter weights iteratively by stepping against the gradient of the Cost Function ($J(\beta)$):
 
-$$J(eta) = \frac{1}{2n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
+$$J(\beta) = \frac{1}{2n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
 
 Parameter Update Rule:
 
-$$eta_j := eta_j - lpha \frac{\partial J(eta)}{\partial eta_j}$$
+$$\beta_j := \beta_j - \alpha \frac{\partial J(\beta)}{\partial \beta_j}$$
 
-Where $lpha$ is the **Learning Rate**.
+Where $\alpha$ is the **Learning Rate**.
 
 ---
 
@@ -1497,16 +1494,16 @@ sgd.fit(X_train_scaled, y_train)
 
 ---
 
-## 26. Polynomial Regression (Day 53)
+## 26. Polynomial Regression
 
 **Polynomial Regression** models non-linear curvilinear relationships by constructing higher-order polynomial powers and cross-product interaction terms of existing features.
 
-$$y = eta_0 + eta_1 x + eta_2 x^2 + eta_3 x^3 + \dots + eta_d x^d + \epsilon$$
+$$y = \beta_0 + \beta_1 x + \beta_2 x^2 + \beta_3 x^3 + \dots + \beta_d x^d + \epsilon$$
 
 ```mermaid
 flowchart LR
-    Features["Input Features (x1, x2)"] --> Poly["PolynomialFeatures(degree=d)"]
-    Poly --> Expanded["Expanded Space (x1, x2, x1², x2², x1x2)"]
+    Features["Input Features (x1, x2)"] --> Poly["PolynomialFeatures (degree d)"]
+    Poly --> Expanded["Expanded Space (x1, x2, x1^2, x2^2, x1x2)"]
     Expanded --> LinModel["LinearRegression().fit()"]
 ```
 
@@ -1534,9 +1531,9 @@ poly_model.fit(X_train, y_train)
 
 ---
 
-## 27. Regularized Linear Models: Ridge, Lasso, and ElasticNet (Days 55–57)
+## 27. Regularized Linear Models: Ridge, Lasso, and ElasticNet
 
-**Regularization** prevents model overfitting by adding a penalty term to the OLS loss function that constrains the magnitude of learned coefficients $eta$.
+**Regularization** prevents model overfitting by adding a penalty term to the OLS loss function that constrains the magnitude of learned coefficients $\beta$.
 
 ```mermaid
 flowchart TD
@@ -1545,8 +1542,8 @@ flowchart TD
     Reg --> Lasso["Lasso Regression (L1 Regularization)"]
     Reg --> ENet["ElasticNet (Combined L1 + L2)"]
 
-    Ridge --> RPenalty["Penalty: λ * sum(β²)"]
-    Lasso --> LPenalty["Penalty: λ * sum(|β|)"]
+    Ridge --> RPenalty["Penalty: lambda * sum(beta^2)"]
+    Lasso --> LPenalty["Penalty: lambda * sum(abs(beta))"]
     ENet --> EPenalty["Penalty: r*L1 + (1-r)*L2"]
 ```
 
@@ -1556,8 +1553,7 @@ flowchart TD
 
 | Feature | Ridge Regression ($L_2$) | Lasso Regression ($L_1$) | ElasticNet |
 | :--- | :--- | :--- | :--- |
-| **Loss Function** | $SSR + \lambda \sum_{j=1}^p eta_j^2$ | $SSR + \lambda \sum_{j=1}^p \|eta_j\|$ | $SSR + \lambda \left[ r \sum \|eta_j\| + \frac{1-r}{2} \sum eta_j^2 
-ight]$ |
+| **Loss Function** | $SSR + \lambda \sum_{j=1}^p \beta_j^2$ | $SSR + \lambda \sum_{j=1}^p |\beta_j|$ | $SSR + \lambda \left[ r \sum |\beta_j| + \frac{1-r}{2} \sum \beta_j^2 \right]$ |
 | **Shrinkage Behavior** | Shrinks coefficients asymptotically toward zero | Shrinks coefficients exactly to zero | Shrinks and zeroes coefficients concurrently |
 | **Feature Selection** | No feature elimination (retains all features) | Automatic feature selection (sparse models) | Selects groups of correlated features |
 | **Multicollinearity** | Robust (distributes weights evenly) | Arbitrarily selects one feature from correlated group | Handles multicollinear groups gracefully |
@@ -1587,13 +1583,13 @@ elastic.fit(X_train_scaled, y_train)
 
 ---
 
-## 28. Logistic Regression: Binary & Multiclass Classification (Days 58, 60)
+## 28. Logistic Regression: Binary & Multiclass Classification
 
 **Logistic Regression** is a classification algorithm that models the probability that a given instance belongs to a discrete category.
 
 ```mermaid
 flowchart LR
-    Linear["z = β₀ + β₁x₁ + ... + βₚxₚ"] --> Sigmoid["Sigmoid Function σ(z) = 1 / (1 + e⁻ᶻ)"]
+    Linear["z = beta_0 + beta_1*x_1 + ... + beta_p*x_p"] --> Sigmoid["Sigmoid Function: 1 / (1 + e^-z)"]
     Sigmoid --> Prob["Probability P(y=1|x)"]
     Prob --> Threshold["Threshold Decision (Default 0.5)"]
 ```
@@ -1603,8 +1599,7 @@ flowchart LR
 1. **Odds Ratio:** Ratio of probability of success to failure:
    $$Odds = \frac{p}{1 - p}$$
 2. **Log-Odds (Logit Function):** Maps odds from $(0, \infty)$ to $(-\infty, \infty)$:
-   $$\ln\left(\frac{p}{1 - p}
-ight) = eta_0 + eta_1 x_1 + \dots + eta_p x_p = z$$
+   $$\ln\left(\frac{p}{1 - p}\right) = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p = z$$
 3. **Sigmoid Function:** Inverts logit back to bounded probability $p \in (0, 1)$:
    $$P(y=1|X) = \sigma(z) = \frac{1}{1 + e^{-z}}$$
 
@@ -1614,8 +1609,7 @@ ight) = eta_0 + eta_1 x_1 + \dots + eta_p x_p = z$$
 
 MSE on sigmoid outputs results in a non-convex surface with local minima. Logistic regression uses convex **Binary Cross-Entropy Loss**:
 
-$$J(eta) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) 
-ight]$$
+$$J(\beta) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) \right]$$
 
 ---
 
@@ -1637,15 +1631,15 @@ log_reg.fit(X_train_scaled, y_train)
 
 ---
 
-## 29. Classification Evaluation Metrics (Day 59)
+## 29. Classification Evaluation Metrics
 
 ```mermaid
 flowchart TD
     CM["Confusion Matrix"]
-    CM --> Acc["Accuracy = (TP + TN) / Total"]
-    CM --> Prec["Precision = TP / (TP + FP)"]
-    CM --> Rec["Recall = TP / (TP + FN)"]
-    CM --> F1["F1-Score = 2*(Prec*Rec) / (Prec + Rec)"]
+    CM --> Acc["Accuracy: (TP + TN) / Total"]
+    CM --> Prec["Precision: TP / (TP + FP)"]
+    CM --> Rec["Recall: TP / (TP + FN)"]
+    CM --> F1["F1-Score: 2*(Prec*Rec) / (Prec + Rec)"]
     CM --> ROC["ROC-AUC Curve"]
 ```
 
@@ -1684,7 +1678,7 @@ auc = roc_auc_score(y_test, y_prob)
 
 ---
 
-## 30. Ensemble Learning: Bagging, Random Forest, AdaBoost & Stacking (Days 65–68)
+## 30. Ensemble Learning: Bagging, Random Forest, AdaBoost & Stacking
 
 **Ensemble Learning** combines predictions from multiple individual base learners to achieve superior predictive accuracy and robustness compared to any standalone model.
 
@@ -1768,7 +1762,7 @@ stack.fit(X_train, y_train)
 flowchart LR
     Init["Initialize k Centroids"] --> Assign["Assign Points to Nearest Centroid"]
     Assign --> Recalc["Recalculate Cluster Centroids (Mean)"]
-    Recalc --> Check{"Centroids Changed?"}
+    Recalc --> Check{Centroids Changed?}
     Check -- Yes --> Assign
     Check -- No (Converged) --> Final["Final Clusters Output"]
 ```
