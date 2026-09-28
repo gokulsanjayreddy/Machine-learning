@@ -8,7 +8,7 @@
 **Machine Learning (ML)** is a branch of Computer Science that utilizes statistics to identify trends, patterns, and relationships within data.
 
 ---
-
+ 
 ### **Evolution: Symbolic AI vs. Machine Learning**
 
 ```
