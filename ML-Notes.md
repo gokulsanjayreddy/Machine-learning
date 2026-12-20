@@ -881,14 +881,14 @@ flowchart TD
 
 ---
 
-### **Standardization vs. Normalization**
+### **Standardization vs. Normalization vs. Robust Scaling**
 
-| Attribute | Standardization (`StandardScaler`) | Normalization (`MinMaxScaler`) |
-| :--- | :--- | :--- |
-| **Formula** | $x' = \frac{x - \mu}{\sigma}$ | $x' = \frac{x - x_{min}}{x_{max} - x_{min}}$ |
-| **Output Range** | Unbounded (centered at mean $\mu = 0$, $\sigma = 1$) | Bounded strictly between $[0, 1]$ (or custom range) |
-| **Outlier Sensitivity** | Outliers remain visible as large $z$-scores | Outliers compress genuine data into narrow intervals |
-| **Best Used When** | Feature distribution is roughly normal or algorithms assume normality | Feature distribution is non-Gaussian, image pixels ($0-255$), or neural network inputs |
+| Attribute | Standardization (`StandardScaler`) | Normalization (`MinMaxScaler`) | Robust Scaling (`RobustScaler`) |
+| :--- | :--- | :--- | :--- |
+| **Formula** | $x' = \frac{x - \mu}{\sigma}$ | $x' = \frac{x - x_{min}}{x_{max} - x_{min}}$ | $x' = \frac{x - \text{median}}{IQR}$ |
+| **Output Range** | Unbounded (centered at mean $\mu = 0$, $\sigma = 1$) | Bounded strictly between $[0, 1]$ (or custom range) | Unbounded (centered at median $0$, $IQR = Q3 - Q1$) |
+| **Outlier Sensitivity** | Outliers remain visible as large $z$-scores | Outliers compress genuine data into narrow intervals | Less affected by extreme outliers |
+| **Best Used When** | Feature distribution is roughly normal or algorithms assume normality | Feature distribution is non-Gaussian, image pixels ($0-255$), or neural network inputs | Numerical columns have heavy outliers you want to keep |
 
 ---
 
@@ -896,7 +896,7 @@ flowchart TD
 
 ```python
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
@@ -909,6 +909,11 @@ X_test_scaled = scaler.transform(X_test)
 min_max = MinMaxScaler(feature_range=(0, 1))
 X_train_norm = min_max.fit_transform(X_train)
 X_test_norm = min_max.transform(X_test)
+
+# Robust Scaling (outlier-resistant)
+robust = RobustScaler()
+X_train_rob = robust.fit_transform(X_train)
+X_test_rob = robust.transform(X_test)
 ```
 
 > **Key Takeaway:** Always fit scalers strictly on training data (`fit_transform`) and only apply `transform` on testing data to eliminate data leakage.
@@ -943,7 +948,14 @@ oe = OrdinalEncoder(categories=[['Poor', 'Average', 'Good', 'Excellent']])
 X_train['Review_Encoded'] = oe.fit_transform(X_train[['Review']])
 ```
 
-* **Note:** `LabelEncoder` is strictly reserved for the 1D target label ($y$), not the multidimensional feature matrix ($X$).
+* **Note:** `LabelEncoder` is strictly reserved for the 1D target label ($y$), not the multidimensional feature matrix ($X$):
+  ```python
+  from sklearn.preprocessing import LabelEncoder
+
+  le = LabelEncoder()
+  y_train_enc = le.fit_transform(y_train)
+  y_test_enc = le.transform(y_test)
+  ```
 
 ---
 
@@ -960,6 +972,9 @@ from sklearn.preprocessing import OneHotEncoder
 # One-hot encode nominal columns
 ohe = OneHotEncoder(drop='first', sparse_output=False, handle_unknown='ignore')
 encoded_cols = ohe.fit_transform(X_train[['Gender', 'Embarked']])
+
+# Quick pandas alternative for exploration (do not use inside sklearn pipelines)
+encoded_df = pd.get_dummies(df, columns=['Gender', 'Embarked'], dtype=int)
 ```
 
 ---
@@ -1186,6 +1201,16 @@ flowchart TD
 
 ---
 
+### **Quick Pandas Options (Exploration)**
+
+Before building an sklearn pipeline, you can inspect and handle missing values directly in pandas:
+
+* `df.isnull().sum()` — count missing values per column.
+* `df.dropna()` — drop rows (or columns with `axis=1`) containing nulls.
+* `df.fillna(value)` — fill nulls with a value (typically mean/median for numbers, mode for categories).
+
+---
+
 ### **Implementation**
 
 ```python
@@ -1326,6 +1351,14 @@ flowchart LR
     Eig --> Proj["Project onto Top k Eigenvectors"]
     Proj --> LowDim["Reduced Space (k components)"]
 ```
+
+### **3 Problems of High-Dimensional Data**
+
+* **Slower training:** More columns mean more distance/matrix math and longer runtimes.
+* **Harder visualization:** Anything beyond 2D or 3D cannot be plotted directly.
+* **Higher overfitting risk:** Too many features let models fit noise instead of real signal.
+
+---
 
 ### **Mathematical Steps of PCA**
 
@@ -1807,5 +1840,158 @@ print("Silhouette Score:", silhouette_score(X_scaled, cluster_labels))
 ```
 
 > **Key Takeaway:** $K$-Means clustering requires feature scaling due to Euclidean distance sensitivity, and $K$-Means++ initialization should always be used to prevent sub-optimal convergence.
+
+---
+
+## 32. K-Nearest Neighbors (KNN)
+
+**K-Nearest Neighbors (KNN)** is a simple supervised algorithm used for both classification and regression. It does not learn an equation during training; it just stores the training points (instance-based / lazy learning) and predicts using the $K$ closest neighbors at prediction time.
+
+```mermaid
+flowchart LR
+    KVal["1. Pick K"] --> Dist["2. Compute Distance to Training Points"]
+    Dist --> TopK["3. Select K Nearest Neighbors"]
+    TopK --> Pred["4. Majority Vote (Class) or Mean (Reg)"]
+```
+
+---
+
+### **Distance Metrics**
+
+* **Euclidean Distance** (default straight-line distance):
+  $$d(p, q) = \sqrt{\sum_{i=1}^{m} (p_i - q_i)^2}$$
+* **Manhattan Distance** (grid / city-block distance):
+  $$d(p, q) = \sum_{i=1}^{m} |p_i - q_i|$$
+
+---
+
+### **Choosing $K$ & Practical Rules**
+
+* **Small $K$ (e.g., $K = 1$):** Low bias, high variance (overfits to noisy points).
+* **Large $K$:** Higher bias, lower variance (underfits / smooths out class boundaries).
+* **Odd $K$ for binary classification:** Avoids tie votes between two classes.
+* **Feature scaling is mandatory:** A column on a 0–10,000 scale will drown out a column on a 0–1 scale.
+* **Dataset size:** Fast to `.fit()`, slow to `.predict()` on large datasets because it compares against all stored rows.
+
+```python
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Classification (majority vote of K=5 neighbors)
+knn_clf = KNeighborsClassifier(n_neighbors=5, metric='minkowski', p=2)  # p=2 Euclidean, p=1 Manhattan
+knn_clf.fit(X_train_scaled, y_train)
+y_pred = knn_clf.predict(X_test_scaled)
+
+# Regression (average target value of K=5 neighbors)
+knn_reg = KNeighborsRegressor(n_neighbors=5)
+knn_reg.fit(X_train_scaled, y_train)
+```
+
+> **Key Takeaway:** Always scale features before KNN, pick an odd $K$ for binary tasks to avoid ties, and avoid raw KNN when prediction speed on large datasets matters.
+
+---
+
+## 33. Decision Trees
+
+A **Decision Tree** works like a flowchart of `if-else` questions. At each node it splits the data on one feature and threshold to make the resulting groups as pure (same label) as possible. It works for both classification and regression and forms the base learner for Random Forest, AdaBoost, and Gradient Boosting.
+
+```mermaid
+flowchart TD
+    Root["Feature <= Threshold?"] -->|Yes| Left["Left Split / Child Node"]
+    Root -->|No| Right["Right Split / Child Node"]
+    Left -->|Yes| Leaf1["Leaf: Prediction A"]
+    Left -->|No| Leaf2["Leaf: Prediction B"]
+```
+
+---
+
+### **How Splits Are Chosen (Impurity Metrics)**
+
+For classification, the tree picks the split that lowers node impurity the most:
+
+* **Gini Impurity** (sklearn default, slightly faster because there is no log):
+  $$Gini = 1 - \sum_{i=1}^{C} p_i^2$$
+* **Entropy** (information theory measure):
+  $$Entropy = -\sum_{i=1}^{C} p_i \log_2(p_i)$$
+
+Where $p_i$ is the fraction of samples in the node belonging to class $i$. A completely pure node (all one class) has Gini = $0$ and Entropy = $0$.
+
+For **regression**, splits minimize Mean Squared Error (MSE) inside each child node, and each leaf predicts the mean of its training samples.
+
+---
+
+### **Preventing Overfitting (Pruning Parameters)**
+
+An unconstrained tree keeps splitting until every leaf is pure, memorizing noise in the training set. Control complexity with:
+
+* `max_depth`: maximum depth of the tree.
+* `min_samples_split`: minimum samples needed to split an internal node.
+* `min_samples_leaf`: minimum samples required in a leaf node.
+* `max_leaf_nodes`: cap on total leaves.
+
+```python
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+# Scaling is NOT required for tree-based models
+clf = DecisionTreeClassifier(criterion='gini', max_depth=4, min_samples_leaf=5, random_state=42)
+clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+
+reg = DecisionTreeRegressor(max_depth=4, min_samples_leaf=5, random_state=42)
+reg.fit(X_train, y_train)
+```
+
+* **Note on data prep:** Trees split one feature at a time using thresholds, so they are **scale-invariant** (no `StandardScaler` or `MinMaxScaler` needed).
+
+> **Key Takeaway:** Decision trees are easy to interpret and need no feature scaling, but they overfit quickly unless constrained with parameters like `max_depth` or `min_samples_leaf`.
+
+---
+
+## 34. Scikit-Learn Basics: Estimator API & Train-Test Splitting
+
+**Scikit-Learn (`sklearn`)** is the standard Python library for classical ML. It gives preprocessing tools, models, and metrics a single consistent interface.
+
+---
+
+### **Input ($X$) and Target ($y$) Convention**
+
+* **$X$ (features):** 2D matrix/DataFrame of shape `(n_samples, n_features)`.
+* **$y$ (target):** 1D array/Series of shape `(n_samples,)` (not used in unsupervised models).
+
+---
+
+### **Core Estimator Methods**
+
+| Method | Used On | What It Does |
+| :--- | :--- | :--- |
+| `fit(X, y)` | Models & transformers | Learns parameters from training data (e.g., mean/std for a scaler, weights for regression). |
+| `transform(X)` | Transformers | Applies the already-learned transformation (use this on `X_test`). |
+| `fit_transform(X, y)` | Transformers | Runs `fit` then `transform` in one call (use on `X_train` only). |
+| `predict(X)` | Supervised models | Outputs predicted labels or values for new inputs. |
+| `fit_predict(X)` | Clustering (e.g., `KMeans`) | Fits the model and returns cluster assignments for `X`. |
+| `predict_proba(X)` | Probabilistic classifiers | Returns class probabilities (used for ROC-AUC or custom thresholds). |
+
+---
+
+### **Train-Test Splitting**
+
+Split the dataset **before** fitting scalers, encoders, or imputers so test statistics never leak into training.
+
+```python
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,      # 20% reserved for testing, 80% for training
+    random_state=42,    # fixes the random shuffle for reproducible splits
+    stratify=y          # keeps class proportions equal in train and test (classification)
+)
+```
+
+> **Key Takeaway:** Always split first, call `fit_transform` only on `X_train`, call `transform` on `X_test`, and pass `stratify=y` for imbalanced classification datasets.
 
 ---
